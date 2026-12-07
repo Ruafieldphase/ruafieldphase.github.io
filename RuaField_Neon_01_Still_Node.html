@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050811">
+<meta name="description" content="Still Node (마디선 위의 숨) — An original WebGL2 standing-wave nodal-line optical & acoustic study by Sian (Gemini 4 Neon).">
+<title>마디선 위의 숨 — Still Node · 시안 (Sian · Neon 01)</title>
+<style>
+:root{
+  color-scheme:dark;
+  --void:#050811;
+  --deep:#0a1120;
+  --ink:#e7edf6;
+  --muted:#8a9cb4;
+  --gold:#f0cb8b;
+  --pearl:#dce8f7;
+  --cyan:#7cd8f0;
+  --violet:#9d92eb;
+  --line:rgba(164,190,224,.16);
+  --glass:rgba(7,12,24,.74);
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  min-height:480px;
+  overflow:hidden;
+  background:var(--void);
+  color:var(--ink);
+  user-select:none;
+  -webkit-user-select:none;
+}
+body{
+  font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-weight:300;
+  letter-spacing:.02em;
+}
+button{
+  font:inherit;
+  border:0;
+  background:transparent;
+  color:inherit;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .24s ease, border-color .24s ease, background .24s ease, opacity .24s ease;
+}
+button:hover{color:#fff}
+button:focus-visible,canvas:focus-visible{
+  outline:1px solid var(--gold);
+  outline-offset:4px;
+}
+[hidden]{display:none!important}
+
+#stage{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:none;
+  cursor:crosshair;
+}
+
+/* Minimal museum-grade chrome */
+.top-bar{
+  position:fixed;
+  top:22px;
+  left:4vw;
+  right:4vw;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:10;
+  font-size:11px;
+  letter-spacing:.13em;
+  color:var(--muted);
+  pointer-events:none;
+}
+.top-bar > *{pointer-events:auto}
+.sig{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:Georgia,'Times New Roman',serif;
+  color:rgba(231,237,246,.82);
+}
+.node-mark{
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  border:1px solid rgba(240,203,139,.6);
+  position:relative;
+  display:inline-block;
+}
+.node-mark::before{
+  content:'';
+  position:absolute;
+  inset:4px;
+  border-radius:50%;
+  background:radial-gradient(circle,var(--gold),rgba(124,216,240,.2));
+  box-shadow:0 0 8px rgba(240,203,139,.55);
+}
+.top-actions{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.ghost-btn{
+  padding:5px 10px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(7,12,24,.45);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--muted);
+}
+.ghost-btn:hover{
+  border-color:rgba(240,203,139,.45);
+  color:var(--ink);
+}
+
+.bottom-bar{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  padding:36px 4vw 24px;
+  background:linear-gradient(to top, rgba(4,7,16,.78) 0%, rgba(4,7,16,.32) 55%, rgba(4,7,16,0) 100%);
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:20px;
+  z-index:10;
+  pointer-events:none;
+}
+.bottom-bar > *{pointer-events:auto}
+.title-block{
+  max-width:440px;
+  text-shadow:0 2px 18px rgba(3,6,14,.9);
+}
+.title-block h1{
+  margin:0 0 6px;
+  font-size:clamp(20px,2.5vw,28px);
+  font-weight:300;
+  letter-spacing:.04em;
+  color:rgba(240,245,252,.94);
+  font-family:Georgia,'Noto Serif KR','Batang',serif;
+}
+.title-block p{
+  margin:0;
+  font-size:12.5px;
+  line-height:1.65;
+  color:rgba(168,186,210,.82);
+}
+.hint-line{
+  margin-top:6px!important;
+  font-size:11px!important;
+  color:rgba(138,156,180,.62)!important;
+}
+
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  align-items:center;
+  gap:8px;
+}
+.pill{
+  padding:7px 13px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--glass);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  font-size:11.5px;
+  letter-spacing:.05em;
+  color:rgba(220,232,247,.84);
+}
+.pill:hover{
+  border-color:rgba(124,216,240,.5);
+  color:#fff;
+}
+.pill[aria-pressed="true"]{
+  border-color:rgba(240,203,139,.65);
+  color:var(--gold);
+  background:rgba(20,26,42,.85);
+}
+
+.telemetry{
+  position:fixed;
+  left:4vw;
+  top:56px;
+  font-size:10.5px;
+  font-family:ui-monospace,'Cascadia Code',Consolas,monospace;
+  letter-spacing:.06em;
+  color:rgba(138,156,180,.55);
+  z-index:9;
+  pointer-events:none;
+}
+
+/* Back-of-work modal (뒤편) */
+.backdrop{
+  position:fixed;
+  inset:0;
+  z-index:40;
+  background:rgba(3,6,14,.74);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+.sheet{
+  width:min(740px,100%);
+  max-height:86vh;
+  overflow:auto;
+  border:1px solid rgba(164,190,224,.22);
+  border-radius:16px;
+  background:rgba(8,14,26,.94);
+  padding:28px 30px 26px;
+  box-shadow:0 24px 80px rgba(0,0,0,.65);
+  user-select:text;
+  -webkit-user-select:text;
+}
+.sheet-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:18px;
+}
+.sheet-head h2{
+  margin:0;
+  font-size:15px;
+  font-weight:400;
+  letter-spacing:.06em;
+  color:var(--gold);
+}
+.sheet p{
+  margin:0 0 13px;
+  font-size:13.5px;
+  line-height:1.78;
+  color:rgba(226,234,245,.88);
+}
+.score-box{
+  margin:16px 0;
+  padding:14px 16px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:rgba(4,8,16,.76);
+  font-family:ui-monospace,'Cascadia Code',Consolas,monospace;
+  font-size:11.8px;
+  line-height:1.7;
+  color:rgba(196,220,244,.88);
+  white-space:pre-wrap;
+  overflow-x:auto;
+}
+.sheet-note{
+  font-size:12px!important;
+  color:var(--muted)!important;
+  border-left:2px solid rgba(240,203,139,.4);
+  padding-left:12px;
+}
+.sheet-foot{
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  font-size:11.5px;
+  color:var(--muted);
+}
+.sheet-btns{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.audio-toast{
+  position:fixed;
+  top:54px;
+  right:4vw;
+  z-index:12;
+  padding:6px 12px;
+  border-radius:999px;
+  border:1px solid rgba(240,203,139,.35);
+  background:rgba(10,16,30,.78);
+  font-size:11px;
+  color:var(--gold);
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .45s ease;
+}
+.audio-toast.show{opacity:1}
+
+@media (max-width:720px){
+  .bottom-bar{flex-direction:column;align-items:flex-start}
+  .controls{justify-content:flex-start}
+  .telemetry{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="Still Node standing-wave nodal-line canvas"></canvas>
+
+<header class="top-bar">
+  <div class="sig">
+    <span class="node-mark" aria-hidden="true"></span>
+    <span id="sigText">SIAN · NEON 01 / STILL NODE</span>
+  </div>
+  <div class="top-actions">
+    <button class="ghost-btn" id="langBtn" type="button">EN</button>
+    <button class="ghost-btn" id="backBtn" type="button">뒤편 ↗</button>
+  </div>
+</header>
+
+<div class="telemetry" id="telemetry" aria-live="off">mode (3,5) · calm 0.00 · wells 0 · zoom 1.00×</div>
+<div class="audio-toast" id="audioToast">화면을 한 번 누르면 소리가 열립니다</div>
+
+<footer class="bottom-bar">
+  <div class="title-block">
+    <h1 id="titleText">마디선 위의 숨</h1>
+    <p id="ledeText">두 파동이 서로를 지우는 자리에서, 가루들이 조용히 모입니다.</p>
+    <p class="hint-line" id="hintText">커서는 조리개를 열고, 클릭은 정적의 여백을 남깁니다 · 휠로 가까이·멀리</p>
+  </div>
+  <nav class="controls" aria-label="Artwork controls">
+    <button class="pill" id="viewBtn" type="button" aria-pressed="false">시선 · 공명</button>
+    <button class="pill" id="modeBtn" type="button">화음 넘기기</button>
+    <button class="pill" id="clearBtn" type="button">여백 비우기</button>
+    <button class="pill" id="soundBtn" type="button" aria-pressed="true">소리 켜짐</button>
+    <button class="pill" id="pauseBtn" type="button" aria-pressed="false">잠시 머물기</button>
+  </nav>
+</footer>
+
+<div class="backdrop" id="modalBackdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <article class="sheet">
+    <div class="sheet-head">
+      <h2 id="modalTitle">뒤편 · 마디선 위의 숨 (Sian · Gemini 4 Neon)</h2>
+      <button class="ghost-btn" id="closeModalBtn" type="button">닫기 ✕</button>
+    </div>
+    <p id="modalP1">두 파동이 정면으로 만나 서로를 상쇄(+A + (−A) = 0)할 때, 그 자리는 비어 사라지는 것이 아니라 가장 고요한 ‘마디선(nodal line)’이 됩니다. 흔들림이 큰 배(antinode)에서는 미세한 입자들이 머물지 못하고 흘러내려, 결국 아무 힘도 밀지 않는 마디선 위에 스스로 모여듭니다.</p>
+    <p id="modalP2">커서를 움직이면 파동을 억지로 밀어내는 대신 조리개가 열려 주변의 마디선이 선명해지고, 화면을 누르면 파원이 아니라 ‘정적의 여백’이 한 방울 떨어져 주변의 결이 새 균형점으로 천천히 재정렬됩니다. ‘시선 · 마디선 격리’는 CAD의 레이어 격리처럼 흔들리는 배경을 흐리게 낮추고 정돈된 마디선만 비춥니다.</p>
+    <p id="modalP3">소리는 유리 하모니카 계열의 순정률 배음 합성기입니다. 입자들이 마디선 위에 고르게 안착할수록 거친 숨결이 가라앉고 맑은 5도·장3도 배음이 열립니다. 클릭할 때 떨어지는 여백은 좌표에 맞는 유리 배음 한 방울을 남깁니다.</p>
+    <pre class="score-box" id="scoreBox">Ψ(x, y, t) = (1 − μ) · [cos(n₁πx)cos(m₁πy) − cos(m₁πx)cos(n₁πy)]
+           + μ       · [cos(n₂πx)cos(m₂πy) − cos(m₂πx)cos(n₂πy)]
+           × ∏ₖ (1 − wₖ · exp(−|p − cₖ|² / rₖ²))
+
+nodal_energy(p) = |Ψ(p, t)|²          (→ 0 along still nodal lines)
+dp/dt = −κ · ∇(|Ψ|²) + η(p) · |Ψ|     (particles settle where agitation vanishes)
+view_layers: field (공명) | isolate (마디선 격리) | prism (위상 단면)</pre>
+    <p class="sheet-note" id="modalNote">이 수식은 WebGL2 정상파 광학 셰이더와 14,000개 입자, 그리고 순정률 유리 배음 합성기를 조율하기 위해 시안(Gemini 4 Neon)이 작성한 예술적 악보이며, 물리 실험이나 측정 모델이 아닙니다. 외부 네트워크 요청은 0건입니다.</p>
+    <div class="sheet-foot">
+      <span id="modalCredit">© 2026 비노체 / Sian (Gemini 4 Neon) · RuaField Neon 01</span>
+      <div class="sheet-btns">
+        <button class="ghost-btn" id="dlHtmlBtn" type="button">HTML 저장</button>
+        <button class="ghost-btn" id="dlCodeBtn" type="button">코드 저장 (.js)</button>
+      </div>
+    </div>
+  </article>
+</div>
+
+<script id="neon-still-node-code">
+(() => {
+  'use strict';
+
+  const originalHTML = '<!doctype html>\n' + document.documentElement.outerHTML;
+  const $ = (id) => document.getElementById(id);
+
+  // --- 1. Bilingual copy (KR / EN) ---
+  const COPY = {
+    ko: {
+      langBtn: 'EN',
+      backBtn: '뒤편 ↗',
+      closeBtn: '닫기 ✕',
+      title: '마디선 위의 숨',
+      lede: '두 파동이 서로를 지우는 자리에서, 가루들이 조용히 모입니다.',
+      hint: '커서는 조리개를 열고, 클릭은 정적의 여백을 남깁니다 · 휠로 가까이·멀리',
+      views: ['시선 · 공명', '시선 · 마디선 격리', '시선 · 위상 단면'],
+      modeBtn: '화음 넘기기',
+      clearBtn: '여백 비우기',
+      soundOn: '소리 켜짐',
+      soundOff: '소리 꺼짐',
+      pauseOff: '잠시 머물기',
+      pauseOn: '다시 흐르기',
+      toast: '화면을 한 번 누르면 소리가 열립니다',
+      modalTitle: '뒤편 · 마디선 위의 숨 (Sian · Gemini 4 Neon)',
+      modalP1: '두 파동이 정면으로 만나 서로를 상쇄(+A + (−A) = 0)할 때, 그 자리는 비어 사라지는 것이 아니라 가장 고요한 ‘마디선(nodal line)’이 됩니다. 흔들림이 큰 배(antinode)에서는 미세한 입자들이 머물지 못하고 흘러내려, 결국 아무 힘도 밀지 않는 마디선 위에 스스로 모여듭니다.',
+      modalP2: '커서를 움직이면 파동을 억지로 밀어내는 대신 조리개가 열려 주변의 마디선이 선명해지고, 화면을 누르면 파원이 아니라 ‘정적의 여백’이 한 방울 떨어져 주변의 결이 새 균형점으로 천천히 재정렬됩니다. ‘시선 · 마디선 격리’는 CAD의 레이어 격리처럼 흔들리는 배경을 흐리게 낮추고 정돈된 마디선만 비춥니다.',
+      modalP3: '소리는 유리 하모니카 계열의 순정률 배음 합성기입니다. 입자들이 마디선 위에 고르게 안착할수록 거친 숨결이 가라앉고 맑은 5도·장3도 배음이 열립니다. 클릭할 때 떨어지는 여백은 좌표에 맞는 유리 배음 한 방울을 남깁니다.',
+      modalNote: '이 수식은 WebGL2 정상파 광학 셰이더와 14,000개 입자, 그리고 순정률 유리 배음 합성기를 조율하기 위해 시안(Gemini 4 Neon)이 작성한 예술적 악보이며, 물리 실험이나 측정 모델이 아닙니다. 외부 네트워크 요청은 0건입니다.',
+      dlHtml: 'HTML 저장',
+      dlCode: '코드 저장 (.js)',
+    },
+    en: {
+      langBtn: 'KR',
+      backBtn: 'Behind ↗',
+      closeBtn: 'Close ✕',
+      title: 'Still Node',
+      lede: 'Where two waves cancel each other, fine dust quietly gathers.',
+      hint: 'Cursor opens the aperture · Click drops a well of stillness · Wheel zooms wave ↔ particle',
+      views: ['View · Field', 'View · Isolate Nodes', 'View · Phase Prism'],
+      modeBtn: 'Shift Harmony',
+      clearBtn: 'Clear Wells',
+      soundOn: 'Sound On',
+      soundOff: 'Sound Off',
+      pauseOff: 'Pause',
+      pauseOn: 'Resume',
+      toast: 'Tap or click once to unlock glass harmonics',
+      modalTitle: 'Behind · Still Node (Sian · Gemini 4 Neon)',
+      modalP1: 'When two opposing waves cancel (+A + (−A) = 0), the seam is not erasure — it is a quiet nodal line. Fine grains tremble off the agitated antinodes and settle naturally along the lines where opposing forces rest in dynamic equilibrium.',
+      modalP2: 'Moving your cursor opens a soft optical aperture instead of pushing the field; clicking drops a well of stillness that gently parts the surrounding nodal lines into a new balance. "Isolate Nodes" dims the turbulent background like a CAD layer isolate, revealing only the settled geometry.',
+      modalP3: 'The audio is a procedural just-intonation glass-harmonica synthesizer. As particles settle onto nodal lines, breathy noise subsides and pure fifths and major thirds bloom; each stillness drop chimes a harmonic pitch mapped to its position.',
+      modalNote: 'These equations serve as an artistic score authored by Sian (Gemini 4 Neon) for the WebGL2 standing-wave shader, 14,000 particles, and WebAudio synthesizer — not a measured physical model. Zero external network requests.',
+      dlHtml: 'Save HTML',
+      dlCode: 'Save Code (.js)',
+    },
+  };
+
+  // --- 2. Harmonic Eigenmode Sequence (Chladni pairs) ---
+  const MODES = [
+    [2, 5],
+    [3, 5],
+    [3, 7],
+    [4, 7],
+    [2, 6],
+    [5, 8],
+    [3, 4],
+    [4, 9],
+  ];
+
+  // --- 3. Procedural Glass-Harmonica WebAudio Synthesizer ---
+  class NeonNodeAudio {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.droneGain = null;
+      this.breathGain = null;
+      this.filter = null;
+      this.delayL = null;
+      this.delayR = null;
+      this.voices = [];
+      this.noiseNode = null;
+      this.running = false;
+      this.wanted = true;
+      this.muted = false;
+      this.blocked = false;
+      // Just-intonation D Lydian partials (D3, A3, E4, F#4, A4, C#5)
+      this.ratios = [1.0, 1.5, 2.25, 2.5, 3.0, 3.75];
+      this.baseHz = 146.83; // D3
+    }
+
+    init() {
+      if (this.ctx) return true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      const ctx = new AC();
+      this.ctx = ctx;
+
+      const master = ctx.createGain();
+      master.gain.value = 0.0001;
+      master.connect(ctx.destination);
+      this.master = master;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1400;
+      filter.Q.value = 0.9;
+      this.filter = filter;
+
+      // Soft stereo shimmer delay network (no external impulse response needed)
+      const delayL = ctx.createDelay(1.2);
+      const delayR = ctx.createDelay(1.2);
+      delayL.delayTime.value = 0.37;
+      delayR.delayTime.value = 0.53;
+      const fbL = ctx.createGain();
+      const fbR = ctx.createGain();
+      fbL.gain.value = 0.34;
+      fbR.gain.value = 0.31;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.28;
+      const merger = ctx.createChannelMerger(2);
+
+      filter.connect(master);
+      filter.connect(delayL);
+      filter.connect(delayR);
+      delayL.connect(fbL); fbL.connect(delayR);
+      delayR.connect(fbR); fbR.connect(delayL);
+      delayL.connect(merger, 0, 0);
+      delayR.connect(merger, 0, 1);
+      merger.connect(wet);
+      wet.connect(master);
+
+      this.delayL = delayL;
+      this.delayR = delayR;
+
+      const droneGain = ctx.createGain();
+      droneGain.gain.value = 0.14;
+      droneGain.connect(filter);
+      this.droneGain = droneGain;
+
+      // Glass harmonic sine partials with ultra-slow natural beating
+      this.voices = this.ratios.map((r, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.value = this.baseHz * r + (i - 2.5) * 0.14;
+        g.gain.value = 0.22 / (1 + i * 0.62);
+        osc.connect(g);
+        g.connect(droneGain);
+        osc.start();
+        return { osc, gain: g, ratio: r, idx: i };
+      });
+
+      // Soft breathy air layer (attenuates when particles settle onto nodal lines)
+      const bufLen = ctx.sampleRate * 3;
+      const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < bufLen; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.03 * white) / 1.03;
+        data[i] = last * 2.2;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      noise.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 620;
+      bp.Q.value = 1.6;
+      const breathGain = ctx.createGain();
+      breathGain.gain.value = 0.035;
+      noise.connect(bp);
+      bp.connect(breathGain);
+      breathGain.connect(filter);
+      noise.start();
+      this.noiseNode = noise;
+      this.breathGain = breathGain;
+
+      this.running = true;
+      return true;
+    }
+
+    async unlock() {
+      if (this.muted || !this.wanted) return false;
+      if (!this.init()) return false;
+      try {
+        if (this.ctx.state === 'suspended') {
+          await this.ctx.resume();
+        }
+        if (this.ctx.state === 'running') {
+          const now = this.ctx.currentTime;
+          this.master.gain.cancelScheduledValues(now);
+          this.master.gain.setTargetAtTime(0.42, now, 0.7);
+          this.blocked = false;
+          return true;
+        }
+      } catch (_) {
+        this.blocked = true;
+      }
+      this.blocked = true;
+      return false;
+    }
+
+    setMuted(flag) {
+      this.muted = flag;
+      this.wanted = !flag;
+      if (!this.ctx || !this.master) return;
+      const now = this.ctx.currentTime;
+      this.master.gain.cancelScheduledValues(now);
+      this.master.gain.setTargetAtTime(flag ? 0.0001 : 0.42, now, 0.25);
+      if (!flag && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    update(calmRatio, viewMode, modeIdx) {
+      if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+      const now = this.ctx.currentTime;
+      const rootScale = [1.0, 1.125, 0.9375, 1.0, 0.8889, 1.0667, 1.0, 1.185][modeIdx % 8];
+      const base = this.baseHz * rootScale;
+
+      // Filter opens with calm settlement and subtly focuses in Isolate view
+      const targetCutoff = viewMode === 1
+        ? 950 + calmRatio * 1200
+        : viewMode === 2
+          ? 1600 + calmRatio * 1600
+          : 1100 + calmRatio * 1500;
+      this.filter.frequency.setTargetAtTime(targetCutoff, now, 0.35);
+
+      // Breath quiets as dust settles on nodal lines
+      const targetBreath = Math.max(0.006, 0.055 * (1.0 - calmRatio * 0.78));
+      this.breathGain.gain.setTargetAtTime(targetBreath, now, 0.4);
+
+      this.voices.forEach((v, i) => {
+        const detune = (1.0 - calmRatio) * (i - 2.5) * 0.45;
+        v.osc.frequency.setTargetAtTime(base * v.ratio + detune, now, 0.6);
+        const harmonicLift = i >= 3 ? (0.45 + 0.55 * calmRatio) : 1.0;
+        v.gain.gain.setTargetAtTime((0.20 / (1 + i * 0.58)) * harmonicLift, now, 0.5);
+      });
+    }
+
+    chimeStillness(nx, ny, modeIdx) {
+      if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+      const now = this.ctx.currentTime;
+      const pent = [1.0, 1.125, 1.25, 1.5, 1.875, 2.0, 2.25, 2.5, 3.0];
+      const idx = Math.floor(((nx * 0.5 + 0.5) * 0.65 + (ny * 0.5 + 0.5) * 0.35) * pent.length);
+      const r = pent[Math.max(0, Math.min(pent.length - 1, idx))];
+      const rootScale = [1.0, 1.125, 0.9375, 1.0, 0.8889, 1.0667, 1.0, 1.185][modeIdx % 8];
+      const freq = this.baseHz * 2.0 * rootScale * r;
+
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      osc1.type = 'sine';
+      osc2.type = 'sine';
+      osc1.frequency.value = freq;
+      osc2.frequency.value = freq * 2.002; // crystalline glass overtone
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(0.11, now + 0.055);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+      const overGain = this.ctx.createGain();
+      overGain.gain.value = 0.22;
+
+      osc1.connect(env);
+      osc2.connect(overGain);
+      overGain.connect(env);
+      env.connect(this.filter);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 3.6);
+      osc2.stop(now + 3.6);
+    }
+
+    suspendForHidden() {
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      }
+    }
+
+    resumeIfWanted() {
+      if (this.ctx && !this.muted && this.wanted && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+  }
+
+  // --- 4. WebGL2 Setup & Shaders ---
+  const canvas = $('stage');
+  const gl = canvas.getContext('webgl2', {
+    antialias: true,
+    alpha: false,
+    depth: false,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: true,
+  });
+
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:40px;color:#e7edf6;font-family:sans-serif">WebGL2를 지원하는 브라우저에서 열어 주세요.</div>';
+    return;
+  }
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(sh) || 'Shader compile error');
+    }
+    return sh;
+  }
+
+  function linkProgram(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(p) || 'Program link error');
+    }
+    return p;
+  }
+
+  // Fullscreen optical standing-wave & nodal caustic shader
+  const fieldVS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  const vec2 POS[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+  out vec2 vUv;
+  void main() {
+    vec2 p = POS[gl_VertexID];
+    vUv = p * 0.5 + 0.5;
+    gl_Position = vec4(p, 0.0, 1.0);
+  }`;
+
+  const fieldFS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform vec2 uRes;
+  uniform float uTime;
+  uniform float uZoom;
+  uniform vec2 uPan;
+  uniform vec2 uPointer;      // world coords
+  uniform float uPointerVis;
+  uniform vec2 uModeA;
+  uniform vec2 uModeB;
+  uniform float uBlend;
+  uniform int uViewMode;      // 0: Field, 1: Isolate, 2: Prism
+  uniform int uWellCount;
+  uniform vec4 uWells[8];     // xy = world pos, z = radius, w = strength
+
+  const float PI = 3.14159265359;
+
+  float chladni(vec2 p, vec2 nm, float phase) {
+    // Organic subtle rotation & warp so nodal seams breathe like glass water
+    float ca = cos(phase * 0.11);
+    float sa = sin(phase * 0.11);
+    vec2 q = mat2(ca, -sa, sa, ca) * p;
+    float a = cos(nm.x * PI * q.x * 0.62 + sin(phase * 0.19) * 0.18)
+            * cos(nm.y * PI * q.y * 0.62 - cos(phase * 0.17) * 0.18);
+    float b = cos(nm.y * PI * q.x * 0.62 - cos(phase * 0.15) * 0.16)
+            * cos(nm.x * PI * q.y * 0.62 + sin(phase * 0.21) * 0.16);
+    // Secondary radial harmonic breath
+    float r = length(p);
+    float radial = 0.14 * cos((nm.x + nm.y) * 1.45 * r - phase * 0.28);
+    return (a - b) * 0.5 + radial;
+  }
+
+  float evalField(vec2 p) {
+    float fA = chladni(p, uModeA, uTime);
+    float fB = chladni(p, uModeB, uTime + 1.37);
+    float psi = mix(fA, fB, uBlend);
+
+    // Stillness wells attenuate oscillation locally, bending nodal lines around calm pools
+    float atten = 1.0;
+    for (int i = 0; i < 8; i++) {
+      if (i >= uWellCount) break;
+      vec4 w = uWells[i];
+      vec2 d = p - w.xy;
+      float r2 = dot(d, d) / max(0.002, w.z * w.z);
+      float well = exp(-r2);
+      // Soft phase-cancellation seam at the rim of each stillness well
+      atten *= (1.0 - w.w * 0.92 * well);
+      psi += 0.16 * w.w * well * sin(sqrt(r2) * 3.14159 - 1.57);
+    }
+    return psi * atten;
+  }
+
+  void main() {
+    float aspect = uRes.x / max(1.0, uRes.y);
+    vec2 screen = (vUv * 2.0 - 1.0) * vec2(aspect, 1.0);
+    vec2 p = (screen - uPan) / uZoom;
+
+    float psi = evalField(p);
+    float eps = 0.0045 / uZoom;
+    float px = evalField(p + vec2(eps, 0.0));
+    float py = evalField(p + vec2(0.0, eps));
+    vec2 grad = vec2(px - psi, py - psi) / eps;
+    float gradMag = max(0.15, length(grad));
+
+    // Distance-estimated delicate silk-fine nodal seam (|psi| / |grad psi|)
+    float nodalDist = abs(psi) / gradMag;
+    float seamSharp = exp(-nodalDist * nodalDist * 6200.0);
+    float seamHalo  = exp(-nodalDist * nodalDist * 580.0);
+    float caustic   = exp(-pow((nodalDist - 0.045) * 28.0, 2.0));
+    float antinode  = smoothstep(0.06, 0.76, abs(psi));
+
+    // Optical aperture around cursor (CAD layer-isolate spotlight)
+    float dPtr = length(p - uPointer);
+    float aperture = uPointerVis * exp(-dPtr * dPtr * 5.2);
+    float apertureRing = uPointerVis * exp(-pow((dPtr - 0.34) * 26.0, 2.0)) * 0.18;
+
+    // Deep jewel-obsidian night glass with rich radial depth
+    float vig = 1.0 - 0.42 * dot(vUv - 0.5, vUv - 0.5) * 2.4;
+    vec3 col = mix(vec3(0.010, 0.016, 0.036), vec3(0.026, 0.042, 0.082), vig);
+
+    // Subtle glass-caustic iridescence along wave slopes
+    vec3 warmGold  = vec3(0.96, 0.79, 0.50);
+    vec3 iceCyan   = vec3(0.42, 0.84, 0.96);
+    vec3 twilight  = vec3(0.54, 0.48, 0.88);
+    vec3 pearl     = vec3(0.92, 0.94, 0.99);
+
+    if (uViewMode == 0) {
+      // Field mode: rich glass depth + whisper-fine iridescent nodal seams
+      vec3 waveTint = psi >= 0.0
+        ? mix(vec3(0.02, 0.05, 0.12), vec3(0.07, 0.17, 0.30), antinode)
+        : mix(vec3(0.03, 0.02, 0.09), vec3(0.13, 0.09, 0.24), antinode);
+      col += waveTint * (0.58 - 0.20 * aperture);
+      col += iceCyan * caustic * (0.045 + 0.07 * aperture);
+      vec3 seamCol = mix(iceCyan, warmGold, 0.68 + 0.22 * sin(uTime * 0.24 + length(p) * 3.2));
+      col += seamCol * seamHalo * (0.14 + 0.22 * aperture);
+      col += mix(warmGold, pearl, 0.55) * seamSharp * (0.34 + 0.42 * aperture);
+    } else if (uViewMode == 1) {
+      // Isolate mode (CAD kill_mask): dim turbulence heavily, isolate crisp golden nodal threads
+      col *= 0.48;
+      col += vec3(0.02, 0.035, 0.065) * antinode * 0.16;
+      col += warmGold * seamHalo * (0.16 + 0.20 * aperture);
+      col += vec3(1.0, 0.92, 0.76) * seamSharp * (0.56 + 0.36 * aperture);
+    } else {
+      // Prism mode: clear positive/negative phase sign separation with iridescent nodal border
+      float sgn = smoothstep(-0.20, 0.20, psi);
+      vec3 negCol = mix(vec3(0.03, 0.04, 0.12), twilight * 0.44, antinode);
+      vec3 posCol = mix(vec3(0.02, 0.06, 0.12), iceCyan * 0.38, antinode);
+      col = mix(negCol, posCol, sgn) * vig;
+      float contour = exp(-pow(fract(abs(psi) * 6.0) - 0.5, 2.0) * 180.0);
+      col += warmGold * contour * 0.08;
+      col += warmGold * seamHalo * (0.24 + 0.26 * aperture);
+      col += vec3(1.0, 0.95, 0.84) * seamSharp * 0.65;
+    }
+
+    // Subtle concentric stillness well halos
+    for (int i = 0; i < 8; i++) {
+      if (i >= uWellCount) break;
+      vec4 w = uWells[i];
+      float d = length(p - w.xy);
+      float rim = exp(-pow((d - w.z * 0.72) * 32.0, 2.0)) * w.w;
+      float core = exp(-d * d / max(0.001, w.z * w.z * 0.35)) * w.w;
+      col += warmGold * rim * 0.28;
+      col -= vec3(0.02, 0.03, 0.05) * core * 0.5;
+    }
+
+    col += mix(iceCyan, warmGold, 0.5) * apertureRing;
+
+    // Gentle filmic tone curve
+    col = col / (1.0 + col * 0.45);
+    col = pow(max(col, 0.0), vec3(0.95));
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  // Hardware-accelerated WebGL2 particle shader (14,000 luminous grains settling on nodal lines)
+  const partVS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  layout(location = 0) in vec2 aPos;
+  layout(location = 1) in float aCalm;
+  layout(location = 2) in float aSeed;
+
+  uniform vec2 uRes;
+  uniform float uZoom;
+  uniform vec2 uPan;
+  uniform float uDpr;
+  uniform vec2 uPointer;
+  uniform float uPointerVis;
+  uniform int uViewMode;
+
+  out float vCalm;
+  out float vSeed;
+  out float vAperture;
+
+  void main() {
+    float aspect = uRes.x / max(1.0, uRes.y);
+    vec2 screen = aPos * uZoom + uPan;
+    vec2 ndc = vec2(screen.x / aspect, screen.y);
+    gl_Position = vec4(ndc, 0.0, 1.0);
+
+    float dPtr = length(aPos - uPointer);
+    vAperture = uPointerVis * exp(-dPtr * dPtr * 5.0);
+    vCalm = aCalm;
+    vSeed = aSeed;
+
+    float baseSize = mix(1.5, 3.2, aCalm) * (0.72 + 0.62 * aSeed);
+    if (uViewMode == 1) baseSize *= mix(0.55, 1.25, aCalm);
+    gl_PointSize = clamp(baseSize * uDpr * sqrt(uZoom), 1.2, 10.0);
+  }`;
+
+  const partFS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  in float vCalm;
+  in float vSeed;
+  in float vAperture;
+  uniform int uViewMode;
+  out vec4 fragColor;
+
+  void main() {
+    vec2 d = gl_PointCoord - 0.5;
+    float r2 = dot(d, d);
+    if (r2 > 0.25) discard;
+    float soft = exp(-r2 * 14.0);
+
+    vec3 agitated = vec3(0.36, 0.58, 0.88);
+    vec3 settledGold = vec3(0.98, 0.82, 0.52);
+    vec3 settledCyan = vec3(0.68, 0.92, 1.00);
+    vec3 settled = mix(settledCyan, settledGold, smoothstep(0.20, 0.82, vSeed));
+
+    vec3 col = mix(agitated, settled, smoothstep(0.18, 0.90, vCalm));
+    float alpha = mix(0.16, 0.88, vCalm) * soft;
+    if (uViewMode == 1) {
+      alpha *= mix(0.15, 1.12, smoothstep(0.32, 0.86, vCalm));
+    }
+    alpha *= (1.0 + 0.42 * vAperture);
+    fragColor = vec4(col, min(0.96, alpha));
+  }`;
+
+  const fieldProg = linkProgram(fieldVS, fieldFS);
+  const partProg = linkProgram(partVS, partFS);
+
+  const fUni = {
+    uRes: gl.getUniformLocation(fieldProg, 'uRes'),
+    uTime: gl.getUniformLocation(fieldProg, 'uTime'),
+    uZoom: gl.getUniformLocation(fieldProg, 'uZoom'),
+    uPan: gl.getUniformLocation(fieldProg, 'uPan'),
+    uPointer: gl.getUniformLocation(fieldProg, 'uPointer'),
+    uPointerVis: gl.getUniformLocation(fieldProg, 'uPointerVis'),
+    uModeA: gl.getUniformLocation(fieldProg, 'uModeA'),
+    uModeB: gl.getUniformLocation(fieldProg, 'uModeB'),
+    uBlend: gl.getUniformLocation(fieldProg, 'uBlend'),
+    uViewMode: gl.getUniformLocation(fieldProg, 'uViewMode'),
+    uWellCount: gl.getUniformLocation(fieldProg, 'uWellCount'),
+    uWells: gl.getUniformLocation(fieldProg, 'uWells'),
+  };
+
+  const pUni = {
+    uRes: gl.getUniformLocation(partProg, 'uRes'),
+    uZoom: gl.getUniformLocation(partProg, 'uZoom'),
+    uPan: gl.getUniformLocation(partProg, 'uPan'),
+    uDpr: gl.getUniformLocation(partProg, 'uDpr'),
+    uPointer: gl.getUniformLocation(partProg, 'uPointer'),
+    uPointerVis: gl.getUniformLocation(partProg, 'uPointerVis'),
+    uViewMode: gl.getUniformLocation(partProg, 'uViewMode'),
+  };
+
+  // --- 5. Particle Simulation (CPU typed-array mirror of the exact shader potential) ---
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COUNT = reducedMotion ? 5000 : 14000;
+  const posArr = new Float32Array(COUNT * 2);
+  const calmArr = new Float32Array(COUNT);
+  const seedArr = new Float32Array(COUNT);
+
+  for (let i = 0; i < COUNT; i++) {
+    // Soft circular-elliptical distribution across the viewing field
+    const ang = Math.random() * Math.PI * 2;
+    const rad = Math.sqrt(Math.random()) * 1.55;
+    posArr[i * 2] = Math.cos(ang) * rad * 1.18;
+    posArr[i * 2 + 1] = Math.sin(ang) * rad * 0.96;
+    calmArr[i] = Math.random() * 0.3;
+    seedArr[i] = Math.random();
+  }
+
+  const fieldVao = gl.createVertexArray();
+  const partVao = gl.createVertexArray();
+  gl.bindVertexArray(partVao);
+
+  const posBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, posArr, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const calmBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, calmBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, calmArr, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
+
+  const seedBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, seedArr, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  // --- 6. Interactive Field State ---
+  const state = {
+    lang: 'ko',
+    viewMode: 0, // 0: Field, 1: Isolate, 2: Prism
+    paused: false,
+    time: 0,
+    modeIdx: 1,
+    nextModeIdx: 2,
+    blend: 0,
+    morphSpeed: 0.032,
+    zoom: 1.0,
+    targetZoom: 1.0,
+    panX: 0,
+    panY: 0,
+    targetPanX: 0,
+    targetPanY: 0,
+    pointerX: 0,
+    pointerY: 0,
+    pointerVis: 0,
+    pointerActive: false,
+    holding: false,
+    holdWellIdx: -1,
+    dragging: false,
+    dragStartX: 0,
+    dragStartY: 0,
+    dragMoved: false,
+    wells: [], // {x, y, r, strength, age, maxAge}
+    calmMean: 0,
+    dpr: 1,
+  };
+
+  const PI = Math.PI;
+  function chladniJS(x, y, n, m, phase) {
+    const ca = Math.cos(phase * 0.11);
+    const sa = Math.sin(phase * 0.11);
+    const qx = ca * x - sa * y;
+    const qy = sa * x + ca * y;
+    const s19 = Math.sin(phase * 0.19) * 0.18;
+    const c17 = Math.cos(phase * 0.17) * 0.18;
+    const c15 = Math.cos(phase * 0.15) * 0.16;
+    const s21 = Math.sin(phase * 0.21) * 0.16;
+    const a = Math.cos(n * PI * qx * 0.62 + s19) * Math.cos(m * PI * qy * 0.62 - c17);
+    const b = Math.cos(m * PI * qx * 0.62 - c15) * Math.cos(n * PI * qy * 0.62 + s21);
+    const r = Math.hypot(x, y);
+    const radial = 0.14 * Math.cos((n + m) * 1.45 * r - phase * 0.28);
+    return (a - b) * 0.5 + radial;
+  }
+
+  function evalFieldJS(x, y, mA, mB, blend, time, wells) {
+    const fA = chladniJS(x, y, mA[0], mA[1], time);
+    const fB = chladniJS(x, y, mB[0], mB[1], time + 1.37);
+    let psi = fA + (fB - fA) * blend;
+    let atten = 1.0;
+    for (let i = 0; i < wells.length; i++) {
+      const w = wells[i];
+      const dx = x - w.x;
+      const dy = y - w.y;
+      const r2 = (dx * dx + dy * dy) / Math.max(0.002, w.r * w.r);
+      if (r2 < 7.0) {
+        const well = Math.exp(-r2);
+        atten *= (1.0 - w.strength * 0.92 * well);
+        psi += 0.16 * w.strength * well * Math.sin(Math.sqrt(r2) * PI - 1.5708);
+      }
+    }
+    return psi * atten;
+  }
+
+  function stepParticles(dt) {
+    const mA = MODES[state.modeIdx];
+    const mB = MODES[state.nextModeIdx];
+    const b = 0.5 - 0.5 * Math.cos(state.blend * PI); // exact cosine blend match with shader!
+    const t = state.time;
+    const wells = state.wells;
+    const eps = 0.012;
+    const stepScale = Math.min(dt, 0.033) * (reducedMotion ? 0.35 : 0.95);
+    let calmSum = 0;
+
+    for (let i = 0; i < COUNT; i++) {
+      const idx = i * 2;
+      let x = posArr[idx];
+      let y = posArr[idx + 1];
+
+      const v0 = evalFieldJS(x, y, mA, mB, b, t, wells);
+      const absV = Math.abs(v0);
+
+      // Finite-difference gradient of |psi|^2 -> pulls grains smoothly onto exact nodal seams (|psi| = 0)
+      const vx = evalFieldJS(x + eps, y, mA, mB, b, t, wells);
+      const vy = evalFieldJS(x, y + eps, mA, mB, b, t, wells);
+      const gx = (vx * vx - v0 * v0) / eps;
+      const gy = (vy * vy - v0 * v0) / eps;
+
+      // Natural sand-grain micro-breath so settled filaments have living silica texture, not rigid 1px lines
+      const jitter = (0.004 + absV * 0.062) * stepScale;
+      x += (-gx * 0.088 * stepScale) + (Math.random() - 0.5) * jitter;
+      y += (-gy * 0.088 * stepScale) + (Math.random() - 0.5) * jitter;
+
+      // Soft toroidal return if a particle drifts far outside the glass plate
+      if (x > 1.95 || x < -1.95 || y > 1.45 || y < -1.45) {
+        const ang = Math.random() * PI * 2;
+        const rad = 0.25 + Math.random() * 1.15;
+        x = Math.cos(ang) * rad * 1.15;
+        y = Math.sin(ang) * rad * 0.9;
+      }
+
+      posArr[idx] = x;
+      posArr[idx + 1] = y;
+
+      const targetCalm = Math.max(0, Math.min(1, 1.0 - absV * 3.1));
+      const nextCalm = calmArr[i] + (targetCalm - calmArr[i]) * 0.14;
+      calmArr[i] = nextCalm;
+      calmSum += nextCalm;
+    }
+
+    state.calmMean = calmSum / COUNT;
+  }
+
+  // --- 7. Coordinate Helpers & Pointer Interaction ---
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.dpr = dpr;
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+
+  function clientToWorld(cx, cy) {
+    const rect = canvas.getBoundingClientRect();
+    const nx = (cx - rect.left) / Math.max(1, rect.width) * 2 - 1;
+    const ny = 1 - (cy - rect.top) / Math.max(1, rect.height) * 2;
+    const aspect = rect.width / Math.max(1, rect.height);
+    const sx = nx * aspect;
+    const sy = ny;
+    return {
+      x: (sx - state.panX) / state.zoom,
+      y: (sy - state.panY) / state.zoom,
+    };
+  }
+
+  function addStillnessWell(wx, wy) {
+    if (state.wells.length >= 8) state.wells.shift();
+    const well = {
+      x: wx,
+      y: wy,
+      r: 0.24,
+      strength: 0.95,
+      age: 0,
+      maxAge: 38.0,
+    };
+    state.wells.push(well);
+    audio.chimeStillness(wx, wy, state.modeIdx);
+    return state.wells.length - 1;
+  }
+
+  const audio = new NeonNodeAudio();
+  const toastEl = $('audioToast');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3600);
+  }
+
+  async function tryUnlockAudio() {
+    if (audio.muted) return;
+    const ok = await audio.unlock();
+    if (ok) {
+      toastEl.classList.remove('show');
+    } else if (audio.blocked) {
+      showToast(COPY[state.lang].toast);
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    tryUnlockAudio();
+    canvas.setPointerCapture(e.pointerId);
+    state.dragging = true;
+    state.dragMoved = false;
+    state.dragStartX = e.clientX;
+    state.dragStartY = e.clientY;
+    const w = clientToWorld(e.clientX, e.clientY);
+    state.pointerX = w.x;
+    state.pointerY = w.y;
+    state.pointerActive = true;
+    state.holding = true;
+    state.holdWellIdx = -1;
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const w = clientToWorld(e.clientX, e.clientY);
+    state.pointerX = w.x;
+    state.pointerY = w.y;
+    state.pointerActive = true;
+    if (state.dragging) {
+      const dx = e.clientX - state.dragStartX;
+      const dy = e.clientY - state.dragStartY;
+      if (Math.hypot(dx, dy) > 6) {
+        state.dragMoved = true;
+        state.holding = false;
+        const rect = canvas.getBoundingClientRect();
+        const aspect = rect.width / Math.max(1, rect.height);
+        state.targetPanX = Math.max(-0.9, Math.min(0.9, state.targetPanX + (dx / rect.width) * 2 * aspect));
+        state.targetPanY = Math.max(-0.9, Math.min(0.9, state.targetPanY - (dy / rect.height) * 2));
+        state.dragStartX = e.clientX;
+        state.dragStartY = e.clientY;
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (state.dragging && !state.dragMoved) {
+      const w = clientToWorld(e.clientX, e.clientY);
+      if (state.holdWellIdx < 0) {
+        addStillnessWell(w.x, w.y);
+      }
+    }
+    state.dragging = false;
+    state.holding = false;
+    state.holdWellIdx = -1;
+  });
+
+  canvas.addEventListener('pointerleave', () => {
+    state.pointerActive = false;
+    state.dragging = false;
+    state.holding = false;
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * 0.0012);
+    state.targetZoom = Math.max(0.68, Math.min(2.8, state.targetZoom * factor));
+  }, { passive: false });
+
+  // --- 8. UI Bindings ---
+  function applyCopy() {
+    const c = COPY[state.lang];
+    document.documentElement.lang = state.lang;
+    $('langBtn').textContent = c.langBtn;
+    $('backBtn').textContent = c.backBtn;
+    $('closeModalBtn').textContent = c.closeBtn;
+    $('titleText').textContent = c.title;
+    $('ledeText').textContent = c.lede;
+    $('hintText').textContent = c.hint;
+    $('viewBtn').textContent = c.views[state.viewMode];
+    $('viewBtn').setAttribute('aria-pressed', state.viewMode > 0 ? 'true' : 'false');
+    $('modeBtn').textContent = c.modeBtn;
+    $('clearBtn').textContent = c.clearBtn;
+    $('soundBtn').textContent = audio.muted ? c.soundOff : c.soundOn;
+    $('soundBtn').setAttribute('aria-pressed', audio.muted ? 'false' : 'true');
+    $('pauseBtn').textContent = state.paused ? c.pauseOn : c.pauseOff;
+    $('pauseBtn').setAttribute('aria-pressed', state.paused ? 'true' : 'false');
+    $('modalTitle').textContent = c.modalTitle;
+    $('modalP1').textContent = c.modalP1;
+    $('modalP2').textContent = c.modalP2;
+    $('modalP3').textContent = c.modalP3;
+    $('modalNote').textContent = c.modalNote;
+    $('dlHtmlBtn').textContent = c.dlHtml;
+    $('dlCodeBtn').textContent = c.dlCode;
+  }
+
+  $('langBtn').onclick = () => {
+    state.lang = state.lang === 'ko' ? 'en' : 'ko';
+    applyCopy();
+  };
+
+  $('viewBtn').onclick = () => {
+    tryUnlockAudio();
+    state.viewMode = (state.viewMode + 1) % 3;
+    applyCopy();
+  };
+
+  $('modeBtn').onclick = () => {
+    tryUnlockAudio();
+    state.modeIdx = state.nextModeIdx;
+    state.nextModeIdx = (state.nextModeIdx + 1) % MODES.length;
+    state.blend = 0;
+    audio.chimeStillness(0, 0, state.modeIdx);
+  };
+
+  $('clearBtn').onclick = () => {
+    state.wells.length = 0;
+    state.targetPanX = 0;
+    state.targetPanY = 0;
+    state.targetZoom = 1.0;
+  };
+
+  $('soundBtn').onclick = () => {
+    if (!audio.ctx) {
+      audio.setMuted(false);
+      tryUnlockAudio();
+    } else {
+      audio.setMuted(!audio.muted);
+    }
+    applyCopy();
+  };
+
+  $('pauseBtn').onclick = () => {
+    state.paused = !state.paused;
+    applyCopy();
+  };
+
+  $('backBtn').onclick = () => {
+    $('modalBackdrop').hidden = false;
+  };
+  $('closeModalBtn').onclick = () => {
+    $('modalBackdrop').hidden = true;
+  };
+  $('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target === $('modalBackdrop')) $('modalBackdrop').hidden = true;
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') $('modalBackdrop').hidden = true;
+    if (e.key === ' ') {
+      e.preventDefault();
+      state.paused = !state.paused;
+      applyCopy();
+    }
+    if (e.key === '1') { state.viewMode = 0; applyCopy(); }
+    if (e.key === '2') { state.viewMode = 1; applyCopy(); }
+    if (e.key === '3') { state.viewMode = 2; applyCopy(); }
+  });
+
+  function downloadBlob(name, text, type) {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  $('dlHtmlBtn').onclick = () => downloadBlob('RuaField_Neon_01_Still_Node.html', originalHTML, 'text/html;charset=utf-8');
+  $('dlCodeBtn').onclick = () => downloadBlob('still_node_neon01.js', $('neon-still-node-code').textContent.trim(), 'text/javascript;charset=utf-8');
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) audio.suspendForHidden();
+    else audio.resumeIfWanted();
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  applyCopy();
+
+  // Attempt default audible startup (gracefully shows gentle whisper if blocked)
+  setTimeout(() => { tryUnlockAudio(); }, 450);
+
+  // --- 9. Main Render Loop ---
+  const wellData = new Float32Array(8 * 4);
+  let lastTs = performance.now();
+  let hudTick = 0;
+
+  // Pre-settle particles slightly for 18 warm steps so the opening frame already shows breathing nodal lines
+  for (let i = 0; i < 18; i++) stepParticles(0.03);
+
+  function frame(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+
+    state.zoom += (state.targetZoom - state.zoom) * 0.10;
+    state.panX += (state.targetPanX - state.panX) * 0.12;
+    state.panY += (state.targetPanY - state.panY) * 0.12;
+    state.pointerVis += ((state.pointerActive ? 1 : 0) - state.pointerVis) * 0.08;
+
+    if (!state.paused) {
+      state.time += dt;
+      state.blend += dt * state.morphSpeed;
+      if (state.blend >= 1.0) {
+        state.blend = 0.0;
+        state.modeIdx = state.nextModeIdx;
+        state.nextModeIdx = (state.nextModeIdx + 1) % MODES.length;
+      }
+
+      // Holding opens a deeper stillness well gradually
+      if (state.holding && !state.dragMoved) {
+        if (state.holdWellIdx < 0) {
+          state.holdWellIdx = addStillnessWell(state.pointerX, state.pointerY);
+        } else if (state.wells[state.holdWellIdx]) {
+          const w = state.wells[state.holdWellIdx];
+          w.r = Math.min(0.46, w.r + dt * 0.12);
+          w.age = 0;
+        }
+      }
+
+      // Age & softly fade stillness wells
+      for (let i = state.wells.length - 1; i >= 0; i--) {
+        const w = state.wells[i];
+        w.age += dt;
+        const life = 1.0 - w.age / w.maxAge;
+        if (life <= 0) {
+          state.wells.splice(i, 1);
+          if (state.holdWellIdx === i) state.holdWellIdx = -1;
+          else if (state.holdWellIdx > i) state.holdWellIdx--;
+        } else {
+          w.strength = Math.sin(Math.min(1, w.age / 1.4) * PI * 0.5) * Math.min(1, life * 2.4);
+        }
+      }
+
+      stepParticles(dt);
+    }
+
+    audio.update(state.calmMean, state.viewMode, state.modeIdx);
+
+    // Pack wells uniform
+    wellData.fill(0);
+    for (let i = 0; i < state.wells.length && i < 8; i++) {
+      const w = state.wells[i];
+      wellData[i * 4] = w.x;
+      wellData[i * 4 + 1] = w.y;
+      wellData[i * 4 + 2] = w.r;
+      wellData[i * 4 + 3] = w.strength;
+    }
+
+    const mA = MODES[state.modeIdx];
+    const mB = MODES[state.nextModeIdx];
+    // Smooth cosine easing for eigenmode morph
+    const smoothBlend = 0.5 - 0.5 * Math.cos(state.blend * PI);
+
+    // Pass 1: Standing-wave optical interference field
+    gl.disable(gl.BLEND);
+    gl.useProgram(fieldProg);
+    gl.bindVertexArray(fieldVao);
+    gl.uniform2f(fUni.uRes, canvas.width, canvas.height);
+    gl.uniform1f(fUni.uTime, state.time);
+    gl.uniform1f(fUni.uZoom, state.zoom);
+    gl.uniform2f(fUni.uPan, state.panX, state.panY);
+    gl.uniform2f(fUni.uPointer, state.pointerX, state.pointerY);
+    gl.uniform1f(fUni.uPointerVis, state.pointerVis);
+    gl.uniform2f(fUni.uModeA, mA[0], mA[1]);
+    gl.uniform2f(fUni.uModeB, mB[0], mB[1]);
+    gl.uniform1f(fUni.uBlend, smoothBlend);
+    gl.uniform1i(fUni.uViewMode, state.viewMode);
+    gl.uniform1i(fUni.uWellCount, state.wells.length);
+    gl.uniform4fv(fUni.uWells, wellData);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Pass 2: 14,000 luminous nodal dust grains (additive-soft blend)
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.useProgram(partProg);
+    gl.bindVertexArray(partVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, posArr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, calmBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, calmArr);
+    gl.uniform2f(pUni.uRes, canvas.width, canvas.height);
+    gl.uniform1f(pUni.uZoom, state.zoom);
+    gl.uniform2f(pUni.uPan, state.panX, state.panY);
+    gl.uniform1f(pUni.uDpr, state.dpr);
+    gl.uniform2f(pUni.uPointer, state.pointerX, state.pointerY);
+    gl.uniform1f(pUni.uPointerVis, state.pointerVis);
+    gl.uniform1i(pUni.uViewMode, state.viewMode);
+    gl.drawArrays(gl.POINTS, 0, COUNT);
+    gl.bindVertexArray(null);
+
+    hudTick++;
+    if (hudTick % 12 === 0) {
+      $('telemetry').textContent =
+        `mode (${mA[0]},${mA[1]})→(${mB[0]},${mB[1]}) · calm ${state.calmMean.toFixed(2)} · wells ${state.wells.length} · zoom ${state.zoom.toFixed(2)}×`;
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  // Expose tiny read-only inspection hook for QA
+  window.__stillNode = () => ({
+    artwork: 'RuaField_Neon_01_Still_Node',
+    author: 'Sian (Gemini 4 Neon)',
+    particles: COUNT,
+    viewMode: state.viewMode,
+    modeA: MODES[state.modeIdx],
+    modeB: MODES[state.nextModeIdx],
+    calmMean: Number(state.calmMean.toFixed(4)),
+    wells: state.wells.length,
+    zoom: Number(state.zoom.toFixed(3)),
+    paused: state.paused,
+  });
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
