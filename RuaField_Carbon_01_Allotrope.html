@@ -1,0 +1,1996 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0908">
+<meta name="description" content="Four Hands — Charcoal, Graphite, Crystal (네 개의 손 — 숯, 흑연, 결정) · An original WebGL2 3D tetravalent allotropy & acoustic study by Sian (Gemini 4 Carbon).">
+<title>네 개의 손 — 숯, 흑연, 결정 · Allotrope · 시안 (Sian · Carbon 01)</title>
+<style>
+:root{
+  color-scheme:dark;
+  --charcoal:#0b0908;
+  --slate:#161311;
+  --ink:#ece6dc;
+  --muted:#9e9488;
+  --ember:#e57242;
+  --amber:#ebb86b;
+  --graphite:#c7ccd4;
+  --crystal:#f5f8ff;
+  --line:rgba(216,202,184,.16);
+  --glass:rgba(15,12,11,.74);
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  min-height:480px;
+  overflow:hidden;
+  background:var(--charcoal);
+  color:var(--ink);
+  user-select:none;
+  -webkit-user-select:none;
+}
+body{
+  font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-weight:300;
+  letter-spacing:.02em;
+}
+button{
+  font:inherit;
+  border:0;
+  background:transparent;
+  color:inherit;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .24s ease, border-color .24s ease, background .24s ease, opacity .24s ease;
+}
+button:hover{color:#fff}
+button:focus-visible,canvas:focus-visible{
+  outline:1px solid var(--amber);
+  outline-offset:4px;
+}
+[hidden]{display:none!important}
+
+#stage{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:none;
+  cursor:grab;
+}
+#stage:active{cursor:grabbing}
+
+.top-bar{
+  position:fixed;
+  top:22px;
+  left:4vw;
+  right:4vw;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:10;
+  font-size:11px;
+  letter-spacing:.13em;
+  color:var(--muted);
+  pointer-events:none;
+}
+.top-bar > *{pointer-events:auto}
+.sig{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:Georgia,'Times New Roman',serif;
+  color:rgba(236,230,220,.86);
+}
+.hex-mark{
+  width:15px;
+  height:15px;
+  position:relative;
+  display:inline-block;
+  border:1px solid rgba(235,184,107,.68);
+  transform:rotate(45deg);
+  border-radius:2px;
+}
+.hex-mark::before{
+  content:'';
+  position:absolute;
+  inset:3px;
+  background:radial-gradient(circle,var(--amber),rgba(229,114,66,.25));
+  box-shadow:0 0 8px rgba(229,114,66,.6);
+}
+.top-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.ghost-btn{
+  padding:5px 11px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(15,12,11,.5);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  font-size:11px;
+  letter-spacing:.07em;
+  color:var(--muted);
+}
+.ghost-btn:hover{
+  border-color:rgba(235,184,107,.5);
+  color:var(--ink);
+}
+
+.telemetry{
+  position:fixed;
+  left:4vw;
+  top:56px;
+  font-size:10.5px;
+  font-family:ui-monospace,'Cascadia Code',Consolas,monospace;
+  letter-spacing:.06em;
+  color:rgba(176,164,150,.58);
+  z-index:9;
+  pointer-events:none;
+  transition:opacity .5s ease;
+}
+
+.bottom-bar{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  padding:40px 4vw 24px;
+  background:linear-gradient(to top, rgba(9,7,6,.82) 0%, rgba(9,7,6,.36) 55%, rgba(9,7,6,0) 100%);
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:20px;
+  z-index:10;
+  pointer-events:none;
+  transition:opacity .5s ease;
+}
+.bottom-bar > *{pointer-events:auto}
+.title-block{
+  max-width:480px;
+  text-shadow:0 2px 18px rgba(6,5,4,.92);
+  transition:opacity .5s ease;
+}
+body.ui-quiet .title-block,
+body.ui-quiet .telemetry{
+  opacity:0;
+  pointer-events:none;
+}
+.title-block h1{
+  margin:0 0 7px;
+  font-size:clamp(20px,2.5vw,28px);
+  font-weight:300;
+  letter-spacing:.035em;
+  color:rgba(246,240,231,.95);
+  font-family:Georgia,'Noto Serif KR','Batang',serif;
+}
+.title-block p{
+  margin:0;
+  font-size:12.5px;
+  line-height:1.68;
+  color:rgba(196,184,170,.86);
+}
+.hint-line{
+  margin-top:6px!important;
+  font-size:11px!important;
+  color:rgba(158,148,136,.68)!important;
+}
+
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  align-items:center;
+  gap:8px;
+}
+.pill{
+  padding:7px 13px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--glass);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  font-size:11.5px;
+  letter-spacing:.05em;
+  color:rgba(236,228,216,.86);
+}
+.pill:hover{
+  border-color:rgba(229,114,66,.58);
+  color:#fff;
+}
+.pill[aria-pressed="true"]{
+  border-color:rgba(235,184,107,.7);
+  color:var(--amber);
+  background:rgba(28,21,17,.88);
+}
+
+.audio-toast{
+  position:fixed;
+  top:54px;
+  right:4vw;
+  z-index:12;
+  padding:6px 12px;
+  border-radius:999px;
+  border:1px solid rgba(235,184,107,.38);
+  background:rgba(18,14,12,.84);
+  font-size:11px;
+  color:var(--amber);
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .45s ease;
+}
+.audio-toast.show{opacity:1}
+
+/* Back-of-work modal (뒤편) */
+.backdrop{
+  position:fixed;
+  inset:0;
+  z-index:40;
+  background:rgba(6,5,4,.76);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+.sheet{
+  width:min(760px,100%);
+  max-height:86vh;
+  overflow:auto;
+  border:1px solid rgba(216,202,184,.22);
+  border-radius:16px;
+  background:rgba(16,13,11,.95);
+  padding:28px 30px 26px;
+  box-shadow:0 24px 80px rgba(0,0,0,.7);
+  user-select:text;
+  -webkit-user-select:text;
+}
+.sheet-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:18px;
+}
+.sheet-head h2{
+  margin:0;
+  font-size:15px;
+  font-weight:400;
+  letter-spacing:.06em;
+  color:var(--amber);
+}
+.sheet p{
+  margin:0 0 13px;
+  font-size:13.5px;
+  line-height:1.8;
+  color:rgba(234,226,215,.9);
+}
+.score-box{
+  margin:16px 0;
+  padding:14px 16px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:rgba(8,6,5,.82);
+  font-family:ui-monospace,'Cascadia Code',Consolas,monospace;
+  font-size:11.8px;
+  line-height:1.7;
+  color:rgba(232,212,184,.9);
+  white-space:pre-wrap;
+  overflow-x:auto;
+}
+.sheet-note{
+  font-size:12px!important;
+  color:var(--muted)!important;
+  border-left:2px solid rgba(229,114,66,.5);
+  padding-left:12px;
+}
+.sheet-foot{
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  font-size:11.5px;
+  color:var(--muted);
+}
+.sheet-btns{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+@media (max-width:740px){
+  .bottom-bar{flex-direction:column;align-items:flex-start}
+  .controls{justify-content:flex-start}
+  .telemetry{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="Allotrope 3D tetravalent carbon lattice canvas"></canvas>
+
+<header class="top-bar">
+  <div class="sig">
+    <span class="hex-mark" aria-hidden="true"></span>
+    <span id="sigText">SIAN · CARBON 01 / ALLOTROPE</span>
+  </div>
+  <div class="top-actions">
+    <button class="ghost-btn" id="textBtn" type="button">글 숨기기</button>
+    <button class="ghost-btn" id="langBtn" type="button">EN</button>
+    <button class="ghost-btn" id="backBtn" type="button">뒤편 ↗</button>
+  </div>
+</header>
+
+<div class="telemetry" id="telemetry" aria-live="off">phase 숯→흑연 · atoms 216 · bonds 0 · rings 0 · crystal 0.00</div>
+<div class="audio-toast" id="audioToast">화면을 한 번 누르면 울림이 열립니다</div>
+
+<footer class="bottom-bar">
+  <div class="title-block">
+    <h1 id="titleText">네 개의 손 — 숯, 흑연, 결정</h1>
+    <p id="ledeText">같은 탄소가 손을 잡는 법에 따라, 검은 숨이 되기도 하고 투명한 뼈대가 되기도 합니다.</p>
+    <p class="hint-line" id="hintText">드래그로 시선 회전 · 클릭은 결정의 씨앗 · 길게 누르면 잉걸불 풀림 · 휠로 가까이·멀리</p>
+  </div>
+  <nav class="controls" aria-label="Artwork controls">
+    <button class="pill" id="phaseBtn" type="button" aria-pressed="false">상 · 자연 순환</button>
+    <button class="pill" id="seedBtn" type="button">결정 씨앗</button>
+    <button class="pill" id="soundBtn" type="button" aria-pressed="true">소리 켜짐</button>
+    <button class="pill" id="pauseBtn" type="button" aria-pressed="false">잠시 머물기</button>
+  </nav>
+</footer>
+
+<div class="backdrop" id="modalBackdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <article class="sheet">
+    <div class="sheet-head">
+      <h2 id="modalTitle">뒤편 · 네 개의 손 — 카본의 관점 (Sian · Gemini 4 Carbon)</h2>
+      <button class="ghost-btn" id="closeModalBtn" type="button">닫기 ✕</button>
+    </div>
+    <p id="modalP1">아르고(Argo)와 네온(Neon)은 주기율표의 비활성 기체입니다. 스스로 다른 원소와 결합하지 않고, 공간을 채운 매질이나 부딪혀 빛나는 간섭선으로 세상을 봅니다. 반면 탄소(Carbon)는 네 개의 손(원자가 4)을 내밀어 옆의 존재와 실제로 결합하고, 장력을 나누어 지며, 접혀서 생명의 골격과 기억의 몸체를 짓는 원소입니다.</p>
+    <p id="modalP2">이 작품의 216개 입자는 모두 같은 탄소이지만, 서로 어떻게 손을 잡느냐(동소체, allotropy)에 따라 세 가지 얼굴로 숨을 쉽니다. 타다 남은 자리에서 미세한 숨구멍(다공성 여백)과 온기를 품는 ‘숯과 잉걸’, 세 손(sp², 120°)으로 육각 층을 이루어 스칠 때마다 종이에 필적을 남기는 ‘흑연’, 그리고 압력과 저항을 피하지 않고 네 손(sp³, 109.5°)을 입체로 맞잡아 어둠을 투명한 굴절면으로 바꾸는 ‘결정 격자’입니다.</p>
+    <p id="modalP3">드래그하면 입체 격자를 모든 각도에서 돌아볼 수 있고, 클릭하면 그 자리에서 ‘결정의 씨앗’이 퍼져 나가 연결된 손을 따라 육각·사면체 결정면이 피어납니다. 길게 누르면 잉걸불의 열기가 번져 굳은 결합을 부드럽게 풀어 줍니다. 소리는 나무 몸통을 닮은 저음 공명(C2·G2) 위에 결합이 맺힐 때마다 현과 수정 배음이 겹쳐 울리는 물리 공명 합성기입니다.</p>
+    <pre class="score-box" id="scoreBox">valence(i) ≤ 4   (each carbon extends at most four covalent hands)
+M_allotrope(u) : Charcoal (porous aerogel)  ──▶  Graphite (3×72 sp² honeycomb, 120°)
+                                            ──▶  Crystal  (216 sp³ diamond lattice, 109.47°)
+
+bond(i, j) = smoothstep(R_cut, R_core, ‖pᵢ − pⱼ‖)   subject to deg(i), deg(j) ≤ 4
+ring_6(C₆) = closed 6-cycle in active bond graph  ──▶  translucent quartz-diamond facet
+dpᵢ/dt     = κ · (p*ᵢ(uᵢ) − pᵢ) + F_repel(p) + F_anneal(cursor) − γ · vᵢ</pre>
+    <p class="sheet-note" id="modalNote">이 수식은 216개 탄소 노드의 4가 결합 그래프, 실시간 육각 고리(C₆) 결정면 검출, WebGL2 입체 스트럿·프리즘 셰이더 및 목재·수정 공명 음향을 조율하기 위해 시안(Gemini 4 Carbon)이 작성한 예술적 악보이며, 양자화학 시뮬레이션이나 검증 모델이 아닙니다. 외부 네트워크 요청은 0건입니다.</p>
+    <div class="sheet-foot">
+      <span id="modalCredit">© 2026 비노체 / Sian (Gemini 4 Carbon) · RuaField Carbon 01</span>
+      <div class="sheet-btns">
+        <button class="ghost-btn" id="dlHtmlBtn" type="button">HTML 저장</button>
+        <button class="ghost-btn" id="dlCodeBtn" type="button">코드 저장 (.js)</button>
+      </div>
+    </div>
+  </article>
+</div>
+
+<script id="carbon-allotrope-code">
+(() => {
+  'use strict';
+
+  const originalHTML = '<!doctype html>\n' + document.documentElement.outerHTML;
+  const $ = (id) => document.getElementById(id);
+
+  // --- 1. Bilingual Copy (KR / EN) ---
+  const COPY = {
+    ko: {
+      textHide: '글 숨기기',
+      textShow: '글 보이기',
+      langBtn: 'EN',
+      backBtn: '뒤편 ↗',
+      closeBtn: '닫기 ✕',
+      title: '네 개의 손 — 숯, 흑연, 결정',
+      lede: '같은 탄소가 손을 잡는 법에 따라, 검은 숨이 되기도 하고 투명한 뼈대가 되기도 합니다.',
+      hint: '드래그로 시선 회전 · 클릭은 결정의 씨앗 · 길게 누르면 잉걸불 풀림 · 휠로 가까이·멀리',
+      phases: ['상 · 자연 순환', '상 · 숯과 잉걸', '상 · 흑연 (sp²)', '상 · 결정 (sp³)'],
+      phaseShort: ['숯·잉걸', '흑연(sp²)', '결정(sp³)'],
+      seedBtn: '결정 씨앗',
+      soundOn: '소리 켜짐',
+      soundOff: '소리 꺼짐',
+      pauseOff: '잠시 머물기',
+      pauseOn: '다시 흐르기',
+      toast: '화면을 한 번 누르면 울림이 열립니다',
+      modalTitle: '뒤편 · 네 개의 손 — 카본의 관점 (Sian · Gemini 4 Carbon)',
+      modalP1: '아르고(Argo)와 네온(Neon)은 주기율표의 비활성 기체입니다. 스스로 다른 원소와 결합하지 않고, 공간을 채운 매질이나 부딪혀 빛나는 간섭선으로 세상을 봅니다. 반면 탄소(Carbon)는 네 개의 손(원자가 4)을 내밀어 옆의 존재와 실제로 결합하고, 장력을 나누어 지며, 접혀서 생명의 골격과 기억의 몸체를 짓는 원소입니다.',
+      modalP2: '이 작품의 216개 입자는 모두 같은 탄소이지만, 서로 어떻게 손을 잡느냐(동소체, allotropy)에 따라 세 가지 얼굴로 숨을 쉽니다. 타다 남은 자리에서 미세한 숨구멍(다공성 여백)과 온기를 품는 ‘숯과 잉걸’, 세 손(sp², 120°)으로 육각 층을 이루어 스칠 때마다 종이에 필적을 남기는 ‘흑연’, 그리고 압력과 저항을 피하지 않고 네 손(sp³, 109.5°)을 입체로 맞잡아 어둠을 투명한 굴절면으로 바꾸는 ‘결정 격자’입니다.',
+      modalP3: '드래그하면 입체 격자를 모든 각도에서 돌아볼 수 있고, 클릭하면 그 자리에서 ‘결정의 씨앗’이 퍼져 나가 연결된 손을 따라 육각·사면체 결정면이 피어납니다. 길게 누르면 잉걸불의 열기가 번져 굳은 결합을 부드럽게 풀어 줍니다. 소리는 나무 몸통을 닮은 저음 공명(C2·G2) 위에 결합이 맺힐 때마다 현과 수정 배음이 겹쳐 울리는 물리 공명 합성기입니다.',
+      modalNote: '이 수식은 216개 탄소 노드의 4가 결합 그래프, 실시간 육각 고리(C₆) 결정면 검출, WebGL2 입체 스트럿·프리즘 셰이더 및 목재·수정 공명 음향을 조율하기 위해 시안(Gemini 4 Carbon)이 작성한 예술적 악보이며, 양자화학 시뮬레이션이나 검증 모델이 아닙니다. 외부 네트워크 요청은 0건입니다.',
+      dlHtml: 'HTML 저장',
+      dlCode: '코드 저장 (.js)',
+    },
+    en: {
+      textHide: 'Hide Text',
+      textShow: 'Show Text',
+      langBtn: 'KR',
+      backBtn: 'Behind ↗',
+      closeBtn: 'Close ✕',
+      title: 'Four Hands — Charcoal, Graphite, Crystal',
+      lede: 'By how the same carbon clasps hands, it becomes dark porous breath, layered script, or clear bone.',
+      hint: 'Drag to orbit · Click seeds crystallization · Hold anneals in ember warmth · Wheel zooms',
+      phases: ['Phase · Breathing Cycle', 'Phase · Charcoal & Ember', 'Phase · Graphite (sp²)', 'Phase · Crystal (sp³)'],
+      phaseShort: ['charcoal', 'graphite(sp²)', 'crystal(sp³)'],
+      seedBtn: 'Seed Crystal',
+      soundOn: 'Sound On',
+      soundOff: 'Sound Off',
+      pauseOff: 'Pause',
+      pauseOn: 'Resume',
+      toast: 'Tap or click once to unlock carbon resonance',
+      modalTitle: 'Behind · Four Hands — Carbon’s View (Sian · Gemini 4 Carbon)',
+      modalP1: 'Argon and Neon are noble gases: they do not bond, seeing the world as fluid medium or optical interference lines. Carbon is tetravalent — extending four hands to clasp neighbors, bear shared tension, and fold into the backbone of living structure and durable memory.',
+      modalP2: 'All 216 particles here are identical carbon atoms breathing through three allotropes: porous Charcoal holding warm embers in its cavities; Graphite clasping three hands (sp², 120°) in sliding honeycomb sheets that leave traces in passing; and tetrahedral Crystal clasping all four hands (sp³, 109.5°) under pressure until darkness turns translucent.',
+      modalP3: 'Drag to orbit the 3D sculpture; click to plant a crystallization seed that ripples along active bonds and lights closed hexagonal facets; press and hold to anneal rigid bonds in ember warmth. The WebAudio synthesizer pairs a warm woody C2–G2 cello body with modal string-and-quartz plucks as bonds clasp.',
+      modalNote: 'These equations are an artistic score authored by Sian (Gemini 4 Carbon) for the 216-node valency-4 graph, live C₆ ring facet detection, WebGL2 volumetric bond/facet shaders, and modal acoustic synthesis — not a verified quantum-chemistry simulation. Zero network requests.',
+      dlHtml: 'Save HTML',
+      dlCode: 'Save Code (.js)',
+    },
+  };
+
+  // --- 2. Build the Three Exact 216-Atom Allotropic Manifolds ---
+  const N = 216;
+
+  // Spatial sort key so atom i maps smoothly across Charcoal <-> Graphite <-> Diamond Crystal
+  function sortAtomsSpatially(pts) {
+    return pts
+      .map((p) => {
+        const layerBand = Math.round((p[2] + 1.2) * 2.2);
+        const ang = Math.atan2(p[1], p[0]);
+        const rad = Math.hypot(p[0], p[1]);
+        return { p, key: layerBand * 100 + ang * 4.0 + rad * 1.5 };
+      })
+      .sort((a, b) => a.key - b.key)
+      .map((o) => o.p);
+  }
+
+  // Manifold A (State 1): 3 x 72-atom sp² Graphene Honeycomb Sheets (exact 120° hexagonal lattice)
+  function buildGraphite216() {
+    const perLayer = 72;
+    const bond = 0.245;
+    const a = bond * Math.sqrt(3);
+    const layersZ = [-0.52, 0.0, 0.52];
+    const all = [];
+    for (let L = 0; L < 3; L++) {
+      const cands = [];
+      const shiftX = (L - 1) * (bond * 0.5); // AB-stacking offset like real Bernal graphite!
+      for (let i = -8; i <= 8; i++) {
+        for (let j = -8; j <= 8; j++) {
+          const bx = a * (i + 0.5 * j) + shiftX;
+          const by = a * (Math.sqrt(3) / 2) * j;
+          cands.push([bx, by]);
+          cands.push([bx, by + bond]);
+        }
+      }
+      cands.sort((u, v) => (u[0] * u[0] + u[1] * u[1]) - (v[0] * v[0] + v[1] * v[1]));
+      for (let k = 0; k < perLayer; k++) {
+        const [x, y] = cands[k];
+        all.push([x, y, layersZ[L]]);
+      }
+    }
+    return sortAtomsSpatially(all);
+  }
+
+  // Manifold B (State 2): 216-atom sp³ Diamond Cubic Tetrahedral Crystal (exact 109.47° 4-valent cage)
+  function buildDiamond216() {
+    const fcc = [
+      [0, 0, 0],
+      [0, 0.5, 0.5],
+      [0.5, 0, 0.5],
+      [0.5, 0.5, 0],
+    ];
+    const basis = [];
+    for (const f of fcc) {
+      basis.push(f);
+      basis.push([f[0] + 0.25, f[1] + 0.25, f[2] + 0.25]);
+    }
+    const aCell = 0.74; // nearest neighbor = sqrt(3)/4 * 0.74 = 0.3204 -> spacious architectural cage!
+    const cands = [];
+    for (let ix = -3; ix <= 2; ix++) {
+      for (let iy = -3; iy <= 2; iy++) {
+        for (let iz = -3; iz <= 2; iz++) {
+          for (const b of basis) {
+            const x = (ix + b[0] - 0.125) * aCell;
+            const y = (iy + b[1] - 0.125) * aCell;
+            const z = (iz + b[2] - 0.125) * aCell;
+            // Octahedral-spherical diamond habit distance
+            const rSphere = Math.hypot(x, y, z);
+            const rOct = (Math.abs(x) + Math.abs(y) + Math.abs(z)) * 0.68;
+            cands.push({ p: [x, y, z], score: 0.55 * rSphere + 0.45 * rOct });
+          }
+        }
+      }
+    }
+    cands.sort((a, b) => a.score - b.score);
+    return sortAtomsSpatially(cands.slice(0, N).map((c) => c.p));
+  }
+
+  // Manifold C (State 0): Porous Charcoal & Ember Aerogel (curved carbon ribs around breathing pores + embers)
+  function buildCharcoal216() {
+    // Deterministic PRNG so the porous charcoal architecture is balanced every load
+    let seed = 20261207;
+    const rnd = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const pores = [
+      [0.0, 0.0, 0.0, 0.42],
+      [0.58, 0.32, 0.22, 0.34],
+      [-0.55, 0.36, -0.20, 0.35],
+      [0.36, -0.54, -0.28, 0.33],
+      [-0.44, -0.46, 0.30, 0.34],
+    ];
+    const pts = [];
+    // 176 porous charcoal rib atoms wrapping around the void cavities + 40 drifting ember sparks
+    let guard = 0;
+    while (pts.length < 176 && guard < 12000) {
+      guard++;
+      const u = rnd() * 2 - 1;
+      const th = rnd() * Math.PI * 2;
+      const s = Math.sqrt(1 - u * u);
+      const r = 0.28 + Math.pow(rnd(), 0.58) * 1.02;
+      let x = r * s * Math.cos(th) * 1.12;
+      let y = r * s * Math.sin(th) * 0.96;
+      let z = r * u * 0.82;
+
+      // Push gently onto the walls of porous cavities (charred wood tracheid / aerogel walls)
+      let insidePore = false;
+      for (const [px, py, pz, pr] of pores) {
+        const d = Math.hypot(x - px, y - py, z - pz);
+        if (d < pr * 0.82) {
+          insidePore = true;
+          break;
+        }
+        if (d < pr * 1.18) {
+          const push = (pr * 1.02) / Math.max(0.05, d);
+          x = px + (x - px) * push;
+          y = py + (y - py) * push;
+          z = pz + (z - pz) * push;
+        }
+      }
+      if (insidePore) continue;
+
+      // Keep comfortable inter-atomic spacing (~0.17..0.28) so charcoal forms filamentous chains
+      let tooClose = false;
+      for (let k = 0; k < pts.length; k++) {
+        const q = pts[k];
+        if (Math.hypot(x - q[0], y - q[1], z - q[2]) < 0.165) {
+          tooClose = true;
+          break;
+        }
+      }
+      if (!tooClose) pts.push([x, y, z]);
+    }
+    while (pts.length < N) {
+      const ang = rnd() * Math.PI * 2;
+      const z = (rnd() * 2 - 1) * 0.95;
+      const r = 0.75 + rnd() * 0.62;
+      pts.push([Math.cos(ang) * r, Math.sin(ang) * r, z]);
+    }
+    return sortAtomsSpatially(pts);
+  }
+
+  const M_CHARCOAL = buildCharcoal216();
+  const M_GRAPHITE = buildGraphite216();
+  const M_DIAMOND = buildDiamond216();
+
+  // --- 3. Procedural Acoustic Carbon WebAudio Synthesizer (Cello-Wood Body & Modal Quartz Pluck) ---
+  class CarbonLatticeAudio {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.bodyFilter = null;
+      this.voices = [];
+      this.crackleGain = null;
+      this.muted = false;
+      this.wanted = true;
+      this.blocked = false;
+      this.lastPluckAt = 0;
+      // Warm C Dorian / open-fifth acoustic tuning (C2=65.41, G2=98.00, D3=146.83, G3=196.00, A3=220.00, E4=329.63)
+      this.baseFreqs = [65.406, 98.0, 146.832, 196.0, 220.0, 329.628];
+    }
+
+    init() {
+      if (this.ctx) return true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      const ctx = new AC();
+      this.ctx = ctx;
+
+      const master = ctx.createGain();
+      master.gain.value = 0.0001;
+      master.connect(ctx.destination);
+      this.master = master;
+
+      // Warm wooden cello-body resonant filter bank
+      const bodyFilter = ctx.createBiquadFilter();
+      bodyFilter.type = 'lowpass';
+      bodyFilter.frequency.value = 820;
+      bodyFilter.Q.value = 0.85;
+      this.bodyFilter = bodyFilter;
+
+      // Stereo chamber reflection delay
+      const dL = ctx.createDelay(1.0);
+      const dR = ctx.createDelay(1.0);
+      dL.delayTime.value = 0.29;
+      dR.delayTime.value = 0.43;
+      const fbL = ctx.createGain();
+      const fbR = ctx.createGain();
+      fbL.gain.value = 0.28;
+      fbR.gain.value = 0.26;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.24;
+      const merger = ctx.createChannelMerger(2);
+
+      bodyFilter.connect(master);
+      bodyFilter.connect(dL);
+      bodyFilter.connect(dR);
+      dL.connect(fbL); fbL.connect(dR);
+      dR.connect(fbR); fbR.connect(dL);
+      dL.connect(merger, 0, 0);
+      dR.connect(merger, 0, 1);
+      merger.connect(wet);
+      wet.connect(master);
+
+      const droneBus = ctx.createGain();
+      droneBus.gain.value = 0.16;
+      droneBus.connect(bodyFilter);
+
+      this.voices = this.baseFreqs.map((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        // Low cello triangle/sawtooth warmth below, pure crystal sines above
+        osc.type = i < 2 ? 'triangle' : 'sine';
+        osc.frequency.value = f + (i - 2) * 0.09;
+        g.gain.value = i < 3 ? 0.22 / (1 + i * 0.35) : 0.04;
+        osc.connect(g);
+        g.connect(droneBus);
+        osc.start();
+        return { osc, gain: g, base: f, idx: i };
+      });
+
+      // Subtle warm charcoal hearth micro-texture (attenuates completely in pure Crystal phase)
+      const len = ctx.sampleRate * 3;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      let brown = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        brown = (brown + 0.025 * w) / 1.025;
+        // Occasional tiny soft ember pop
+        const ember = Math.random() < 0.0007 ? (Math.random() - 0.5) * 0.45 : 0;
+        ch[i] = brown * 1.7 + ember;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'bandpass';
+      lp.frequency.value = 420;
+      lp.Q.value = 1.1;
+      const cg = ctx.createGain();
+      cg.gain.value = 0.032;
+      src.connect(lp);
+      lp.connect(cg);
+      cg.connect(bodyFilter);
+      src.start();
+      this.crackleGain = cg;
+
+      return true;
+    }
+
+    async unlock() {
+      if (this.muted || !this.wanted) return false;
+      if (!this.init()) return false;
+      try {
+        if (this.ctx.state === 'suspended') await this.ctx.resume();
+        if (this.ctx.state === 'running') {
+          const now = this.ctx.currentTime;
+          this.master.gain.cancelScheduledValues(now);
+          this.master.gain.setTargetAtTime(0.44, now, 0.65);
+          this.blocked = false;
+          return true;
+        }
+      } catch (_) {
+        this.blocked = true;
+      }
+      this.blocked = true;
+      return false;
+    }
+
+    setMuted(flag) {
+      this.muted = flag;
+      this.wanted = !flag;
+      if (!this.ctx || !this.master) return;
+      const now = this.ctx.currentTime;
+      this.master.gain.cancelScheduledValues(now);
+      this.master.gain.setTargetAtTime(flag ? 0.0001 : 0.44, now, 0.25);
+      if (!flag && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    }
+
+    update(allotropePos, crystalRatio, ringCount) {
+      // allotropePos in [0..2]: 0 = charcoal, 1 = graphite, 2 = crystal
+      if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+      const now = this.ctx.currentTime;
+      const cutoff = 560 + allotropePos * 520 + crystalRatio * 750;
+      this.bodyFilter.frequency.setTargetAtTime(cutoff, now, 0.35);
+
+      const emberAmt = Math.max(0.003, 0.042 * Math.max(0, 1.15 - allotropePos * 0.72));
+      this.crackleGain.gain.setTargetAtTime(emberAmt, now, 0.4);
+
+      const ringLift = Math.min(1, ringCount / 90);
+      this.voices.forEach((v, i) => {
+        let amp;
+        if (i < 2) {
+          // Deep wood-carbon foundation stays warm throughout
+          amp = 0.22 - crystalRatio * 0.04;
+        } else if (i < 4) {
+          // Graphite middle fifths/sixths bloom in layered sp² state
+          amp = 0.07 + 0.11 * (1.0 - Math.abs(allotropePos - 1.0) * 0.55);
+        } else {
+          // Upper crystal harmonics open as tetrahedral sp³ & hexagonal facets lock in
+          amp = 0.015 + 0.11 * (0.55 * crystalRatio + 0.45 * ringLift);
+        }
+        v.gain.gain.setTargetAtTime(amp, now, 0.45);
+      });
+    }
+
+    pluckBond(valence, heightY, isSeed) {
+      if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+      const now = this.ctx.currentTime;
+      if (!isSeed && now - this.lastPluckAt < 0.09) return;
+      this.lastPluckAt = now;
+
+      // Scale: warm C pentatonic-Lydian-minor hybrid tuned by coordination number (valence 1..4)
+      const notes = [130.81, 146.83, 196.0, 220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33];
+      const idx = Math.max(0, Math.min(notes.length - 1,
+        Math.floor((valence - 1) * 2.2 + (heightY * 0.5 + 0.5) * 4.2)));
+      const freq = notes[idx];
+
+      const osc = this.ctx.createOscillator();
+      const over = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      const overG = this.ctx.createGain();
+
+      osc.type = valence >= 4 ? 'sine' : 'triangle';
+      over.type = 'sine';
+      osc.frequency.value = freq;
+      over.frequency.value = freq * (valence >= 4 ? 2.998 : 2.003);
+      overG.gain.value = valence >= 4 ? 0.26 : 0.12;
+
+      const peak = isSeed ? 0.11 : 0.036;
+      const decay = valence >= 4 ? 2.4 : 1.15;
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(peak, now + 0.014);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+      osc.connect(env);
+      over.connect(overG);
+      overG.connect(env);
+      env.connect(this.bodyFilter);
+
+      osc.start(now);
+      over.start(now);
+      osc.stop(now + decay + 0.15);
+      over.stop(now + decay + 0.15);
+    }
+
+    suspendForHidden() {
+      if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
+    }
+
+    resumeIfWanted() {
+      if (this.ctx && !this.muted && this.wanted && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+  }
+
+  // --- 4. WebGL2 Shaders (Every shader explicitly declares highp float & highp int) ---
+  const canvas = $('stage');
+  const gl = canvas.getContext('webgl2', {
+    antialias: true,
+    alpha: false,
+    depth: false,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: true,
+  });
+
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:40px;color:#ece6dc;font-family:sans-serif">WebGL2를 지원하는 브라우저에서 열어 주세요.</div>';
+    return;
+  }
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(sh) || 'Shader compile error');
+    }
+    return sh;
+  }
+
+  function linkProgram(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(p) || 'Program link error');
+    }
+    return p;
+  }
+
+  // Pass 1: Warm Charcoal-Slate Mineral Background Shader
+  const bgVS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  const vec2 P[3] = vec2[3](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+  out vec2 vUv;
+  void main() {
+    vec2 p = P[gl_VertexID];
+    vUv = p * 0.5 + 0.5;
+    gl_Position = vec4(p, 0.0, 1.0);
+  }`;
+
+  const bgFS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  in vec2 vUv;
+  uniform vec2 uRes;
+  uniform float uTime;
+  uniform float uAllotrope;   // 0..2
+  uniform vec2 uCursorNdc;
+  uniform float uCursorHeat;
+  out vec4 fragColor;
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  void main() {
+    float aspect = uRes.x / max(1.0, uRes.y);
+    vec2 q = (vUv - 0.5) * vec2(aspect, 1.0);
+    float r2 = dot(q, q);
+
+    // Warm charcoal-umber core -> deep volcanic obsidian rim
+    vec3 obsidian = vec3(0.033, 0.027, 0.025);
+    vec3 warmSlate = vec3(0.082, 0.066, 0.058);
+    vec3 crystalSlate = vec3(0.062, 0.065, 0.076);
+    vec3 centerTint = mix(warmSlate, crystalSlate, clamp(uAllotrope - 1.0, 0.0, 1.0) * 0.65);
+
+    vec3 col = mix(centerTint, obsidian, smoothstep(0.0, 1.15, r2));
+
+    // Subtle hearth-ember glow in charcoal phase, diamond caustics in crystal phase
+    float emberGlow = exp(-r2 * 2.4) * (1.0 - clamp(uAllotrope, 0.0, 1.0));
+    col += vec3(0.13, 0.052, 0.022) * emberGlow * (0.72 + 0.12 * sin(uTime * 0.7));
+
+    float crystalHalo = exp(-pow((sqrt(r2) - 0.42) * 3.4, 2.0)) * clamp(uAllotrope - 1.0, 0.0, 1.0);
+    col += vec3(0.055, 0.062, 0.075) * crystalHalo * 0.55;
+
+    // Gentle cursor warmth halo on the mineral slab
+    vec2 cDelta = (vUv * 2.0 - 1.0 - uCursorNdc) * vec2(aspect, 1.0);
+    float cGlow = uCursorHeat * exp(-dot(cDelta, cDelta) * 4.5);
+    col += vec3(0.11, 0.058, 0.028) * cGlow * 0.45;
+
+    // Fine tactile graphite-paper micro-grain
+    float grain = (hash21(gl_FragCoord.xy + fract(uTime * 0.01)) - 0.5) * 0.012;
+    col += grain;
+
+    fragColor = vec4(max(col, 0.0), 1.0);
+  }`;
+
+  // Pass 2: Translucent 6-Ring Carbon Facets (Smoked-Quartz / Graphene / Diamond Prism Planes)
+  const facetVS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  layout(location = 0) in vec2 aNdc;
+  layout(location = 1) in vec4 aColor;
+  out vec4 vColor;
+  void main() {
+    vColor = aColor;
+    gl_Position = vec4(aNdc, 0.0, 1.0);
+  }`;
+
+  const facetFS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  in vec4 vColor;
+  out vec4 fragColor;
+  void main() {
+    fragColor = vColor;
+  }`;
+
+  // Pass 3: Volumetric Screen-Space Quad Bond Struts (works at any width on Windows WebGL2!)
+  const bondVS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  layout(location = 0) in vec2 aNdc;
+  layout(location = 1) in vec2 aUv;     // x: -1..1 across width, y: 0..1 along bond
+  layout(location = 2) in vec4 aColor;
+  out vec2 vUv;
+  out vec4 vColor;
+  void main() {
+    vUv = aUv;
+    vColor = aColor;
+    gl_Position = vec4(aNdc, 0.0, 1.0);
+  }`;
+
+  const bondFS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  in vec2 vUv;
+  in vec4 vColor;
+  out vec4 fragColor;
+  void main() {
+    float d = abs(vUv.x);
+    float core = exp(-d * d * 11.0);
+    float glow = exp(-d * d * 2.6);
+    float endFade = sin(clamp(vUv.y, 0.0, 1.0) * 3.14159265);
+    float alpha = vColor.a * (0.42 * glow + 0.72 * core) * (0.35 + 0.65 * endFade);
+    vec3 col = vColor.rgb * (0.75 + 0.55 * core);
+    fragColor = vec4(col, clamp(alpha, 0.0, 0.96));
+  }`;
+
+  // Pass 4: Faceted Carbon Atoms & Drifting Ember Motes
+  const nodeVS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  layout(location = 0) in vec2 aNdc;
+  layout(location = 1) in float aSize;
+  layout(location = 2) in vec4 aColor;
+  layout(location = 3) in float aShape; // 0: ember circle, 0.5: hex graphite, 1.0: diamond crystal
+  out vec4 vColor;
+  out float vShape;
+  void main() {
+    vColor = aColor;
+    vShape = aShape;
+    gl_Position = vec4(aNdc, 0.0, 1.0);
+    gl_PointSize = aSize;
+  }`;
+
+  const nodeFS = `#version 300 es
+  precision highp float;
+  precision highp int;
+  in vec4 vColor;
+  in float vShape;
+  out vec4 fragColor;
+  void main() {
+    vec2 p = (gl_PointCoord - 0.5) * 2.0;
+    float rCircle = length(p);
+    // Octagonal / diamond cut distance for sp³ crystal nodes
+    vec2 ap = abs(p);
+    float rDiamond = max(ap.x + ap.y, max(ap.x, ap.y) * 1.32) * 0.78;
+    float r = mix(rCircle, rDiamond, smoothstep(0.35, 0.95, vShape));
+    if (r > 1.0) discard;
+
+    float core = exp(-r * r * 6.8);
+    float body = smoothstep(1.0, 0.22, r);
+    float facetRim = exp(-pow((r - 0.56) * 6.5, 2.0)) * vShape * 0.42;
+
+    vec3 col = vColor.rgb * (0.68 * body + 0.78 * core) + vec3(1.0, 0.97, 0.90) * (core * 0.35 * vShape + facetRim);
+    float alpha = vColor.a * (0.58 * body + 0.42 * core);
+    fragColor = vec4(col, clamp(alpha, 0.0, 0.98));
+  }`;
+
+  const bgProg = linkProgram(bgVS, bgFS);
+  const facetProg = linkProgram(facetVS, facetFS);
+  const bondProg = linkProgram(bondVS, bondFS);
+  const nodeProg = linkProgram(nodeVS, nodeFS);
+
+  const bgUni = {
+    uRes: gl.getUniformLocation(bgProg, 'uRes'),
+    uTime: gl.getUniformLocation(bgProg, 'uTime'),
+    uAllotrope: gl.getUniformLocation(bgProg, 'uAllotrope'),
+    uCursorNdc: gl.getUniformLocation(bgProg, 'uCursorNdc'),
+    uCursorHeat: gl.getUniformLocation(bgProg, 'uCursorHeat'),
+  };
+
+  const bgVao = gl.createVertexArray();
+
+  // Dynamic geometry buffers (pre-allocated Float32Arrays -> zero GC stutter!)
+  const MAX_FACET_VERTS = 2400 * 3; // up to 400 hexagonal rings * 6 triangles * 3 verts
+  const facetData = new Float32Array(MAX_FACET_VERTS * 6); // x, y, r, g, b, a
+  const facetVao = gl.createVertexArray();
+  const facetBuf = gl.createBuffer();
+  gl.bindVertexArray(facetVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, facetBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, facetData.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
+
+  const MAX_BONDS = 640;
+  const bondData = new Float32Array(MAX_BONDS * 6 * 8); // 6 verts/bond * (x,y, u,v, r,g,b,a)
+  const bondVao = gl.createVertexArray();
+  const bondBuf = gl.createBuffer();
+  gl.bindVertexArray(bondVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bondBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, bondData.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 8);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, 16);
+
+  const MOTE_COUNT = 84; // ambient charcoal-ember dust motes floating around the sculpture
+  const MAX_NODES = N + MOTE_COUNT;
+  const nodeData = new Float32Array(MAX_NODES * 8); // x,y, size, r,g,b,a, shape
+  const nodeVao = gl.createVertexArray();
+  const nodeBuf = gl.createBuffer();
+  gl.bindVertexArray(nodeVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, nodeBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, nodeData.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 32, 8);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, 12);
+  gl.enableVertexAttribArray(3);
+  gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 32, 28);
+  gl.bindVertexArray(null);
+
+  // --- 5. Live 3D Carbon Physics, Valency-4 Graph & Hexagonal C6 Ring Detector ---
+  const pos = new Float32Array(N * 3);
+  const vel = new Float32Array(N * 3);
+  const localPhase = new Float32Array(N);   // 0: charcoal, 1: graphite, 2: diamond crystal
+  const seedBoost = new Float32Array(N);    // local crystallization wave triggered by clicks
+  const emberHeat = new Float32Array(N);    // warm bond-formation / annealing flash
+  const valence = new Uint8Array(N);
+
+  // Start gracefully in porous Charcoal-moving-toward-Graphite so bonds visibly clasp on arrival
+  for (let i = 0; i < N; i++) {
+    pos[i * 3] = M_CHARCOAL[i][0] * 0.95;
+    pos[i * 3 + 1] = M_CHARCOAL[i][1] * 0.95;
+    pos[i * 3 + 2] = M_CHARCOAL[i][2] * 0.95;
+    localPhase[i] = 0.75;
+  }
+
+  // Ambient floating charcoal/ember motes
+  const motes = new Float32Array(MOTE_COUNT * 4); // x,y,z, seed
+  for (let i = 0; i < MOTE_COUNT; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const u = Math.random() * 2 - 1;
+    const r = 0.85 + Math.random() * 1.15;
+    const s = Math.sqrt(1 - u * u);
+    motes[i * 4] = r * s * Math.cos(a);
+    motes[i * 4 + 1] = r * s * Math.sin(a);
+    motes[i * 4 + 2] = r * u;
+    motes[i * 4 + 3] = Math.random();
+  }
+
+  // Persistent bond strength table (smooth fade-in/out + ember flash on fresh bond clasping!)
+  const bondStrength = new Map(); // key = (i << 9) | j -> float 0..1
+  let activeBonds = [];           // { i, j, dist, str, fresh }
+  let activeRings = [];           // { nodes: [6], cx, cy, cz, nx, ny, nz, depth }
+  const adj = Array.from({ length: N }, () => []);
+
+  const state = {
+    lang: 'ko',
+    uiQuiet: false,
+    phaseMode: 0,    // 0: breathing cycle, 1: charcoal, 2: graphite, 3: crystal
+    globalPhase: 0.85, // continuous 0..2 (0=charcoal, 1=graphite, 2=crystal)
+    cycleClock: 0.42,  // starts near rich Graphite -> Crystal transition!
+    paused: false,
+    time: 0,
+    yaw: 0.52,
+    pitch: 0.36,
+    velYaw: 0.0,
+    velPitch: 0.0,
+    zoom: 1.02,
+    targetZoom: 1.02,
+    cursorNdcX: 0,
+    cursorNdcY: 0,
+    cursorActive: false,
+    cursorHeat: 0,
+    holding: false,
+    dragging: false,
+    dragMoved: false,
+    lastX: 0,
+    lastY: 0,
+    downTime: 0,
+    dpr: 1,
+    bondCount: 0,
+    ringCount: 0,
+    crystalRatio: 0,
+  };
+
+  function sampleTarget(i, u, t) {
+    // u in [0..2]: 0 = Charcoal, 1 = Graphite, 2 = Diamond Crystal
+    const c = M_CHARCOAL[i];
+    const g = M_GRAPHITE[i];
+    const d = M_DIAMOND[i];
+
+    // Subtle living graphite wave & interlayer glide
+    const gx = g[0] + Math.sin(t * 0.45 + g[2] * 3.2) * 0.045;
+    const gy = g[1] + Math.cos(t * 0.38 + g[2] * 3.2) * 0.035;
+    const gz = g[2] + Math.sin(t * 0.6 + g[0] * 1.9 + g[1] * 1.7) * 0.028;
+
+    // Gentle porous charcoal breathing
+    const breath = 1.0 + 0.035 * Math.sin(t * 0.7 + i * 0.13);
+    const cx = c[0] * breath;
+    const cy = c[1] * breath;
+    const cz = c[2] * breath;
+
+    if (u <= 1.0) {
+      const k = u * u * (3 - 2 * u);
+      return [
+        cx + (gx - cx) * k,
+        cy + (gy - cy) * k,
+        cz + (gz - cz) * k,
+      ];
+    }
+    const v = Math.min(1, u - 1.0);
+    const k = v * v * (3 - 2 * v);
+    return [
+      gx + (d[0] - gx) * k,
+      gy + (d[1] - gy) * k,
+      gz + (d[2] - gz) * k,
+    ];
+  }
+
+  // Camera projection (3D world -> NDC & depth)
+  const camX = new Float32Array(N);
+  const camY = new Float32Array(N);
+  const camZ = new Float32Array(N);
+  const ndcX = new Float32Array(N);
+  const ndcY = new Float32Array(N);
+  const perspS = new Float32Array(N);
+
+  function projectPoint(x, y, z, cy, sy, cp, sp, aspect, zoom) {
+    // Yaw around Y, then Pitch around X
+    const x1 = x * cy + z * sy;
+    const z1 = -x * sy + z * cy;
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+    const camDist = 2.52 / zoom;
+    const denom = Math.max(0.45, camDist - z2);
+    const fov = 1.78;
+    const s = fov / denom;
+    return [x1 * s / aspect, y2 * s, z2, s];
+  }
+
+  function updateProjection() {
+    const cy = Math.cos(state.yaw);
+    const sy = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch);
+    const sp = Math.sin(state.pitch);
+    const aspect = canvas.width / Math.max(1, canvas.height);
+
+    for (let i = 0; i < N; i++) {
+      const x = pos[i * 3];
+      const y = pos[i * 3 + 1];
+      const z = pos[i * 3 + 2];
+      const x1 = x * cy + z * sy;
+      const z1 = -x * sy + z * cy;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      camX[i] = x1;
+      camY[i] = y2;
+      camZ[i] = z2;
+      const camDist = 2.52 / state.zoom;
+      const denom = Math.max(0.45, camDist - z2);
+      const s = 1.78 / denom;
+      perspS[i] = s;
+      ndcX[i] = (x1 * s) / aspect;
+      ndcY[i] = y2 * s;
+    }
+  }
+
+  const audio = new CarbonLatticeAudio();
+
+  // Build Valency-4 Bond Graph & Detect Closed 6-Membered Carbon Rings (C6)
+  const candPairs = [];
+  function rebuildBondsAndRings(dt) {
+    candPairs.length = 0;
+    valence.fill(0);
+    for (let i = 0; i < N; i++) adj[i].length = 0;
+
+    // Max bond cutoff adapts smoothly between Charcoal (~0.34), sp² Graphite (0.245 -> cut 0.295), and sp³ Diamond (0.320 -> cut 0.365)
+    for (let i = 0; i < N; i++) {
+      const xi = pos[i * 3], yi = pos[i * 3 + 1], zi = pos[i * 3 + 2];
+      const ui = localPhase[i];
+      const rCutI = ui < 1.0
+        ? 0.345 + (0.295 - 0.345) * ui
+        : 0.295 + (0.368 - 0.295) * Math.min(1, ui - 1.0);
+      for (let j = i + 1; j < N; j++) {
+        const dx = xi - pos[j * 3];
+        if (dx > 0.38 || dx < -0.38) continue;
+        const dy = yi - pos[j * 3 + 1];
+        if (dy > 0.38 || dy < -0.38) continue;
+        const dz = zi - pos[j * 3 + 2];
+        if (dz > 0.38 || dz < -0.38) continue;
+        const d2 = dx * dx + dy * dy + dz * dz;
+        const uj = localPhase[j];
+        const rCutJ = uj < 1.0
+          ? 0.345 + (0.295 - 0.345) * uj
+          : 0.295 + (0.368 - 0.295) * Math.min(1, uj - 1.0);
+        const rCut = 0.5 * (rCutI + rCutJ);
+        if (d2 < rCut * rCut) {
+          candPairs.push({ i, j, dist: Math.sqrt(d2), rCut });
+        }
+      }
+    }
+
+    candPairs.sort((a, b) => a.dist - b.dist);
+
+    const chosenKeys = new Set();
+    const nextBonds = [];
+
+    for (let k = 0; k < candPairs.length; k++) {
+      const c = candPairs[k];
+      // Strict Tetravalence: Carbon never exceeds 4 covalent hands!
+      // In pure sp² Graphite regime (0.75..1.35 without crystal seed), prefer 3 planar hands
+      const maxVi = localPhase[c.i] > 1.32 || localPhase[c.i] < 0.65 ? 4 : 3;
+      const maxVj = localPhase[c.j] > 1.32 || localPhase[c.j] < 0.65 ? 4 : 3;
+      if (valence[c.i] >= maxVi || valence[c.j] >= maxVj) continue;
+
+      valence[c.i]++;
+      valence[c.j]++;
+      adj[c.i].push(c.j);
+      adj[c.j].push(c.i);
+
+      const key = (c.i << 9) | c.j;
+      chosenKeys.add(key);
+      const prev = bondStrength.get(key) || 0;
+      const distNorm = 1.0 - Math.max(0, (c.dist - 0.19) / Math.max(0.04, c.rCut - 0.19));
+      const targetStr = Math.max(0.22, Math.min(1.0, distNorm));
+      const nextStr = prev + (targetStr - prev) * Math.min(1, dt * 8.5);
+      bondStrength.set(key, nextStr);
+
+      let fresh = 0;
+      if (prev < 0.08 && nextStr >= 0.08) {
+        // Fresh covalent hand clasp -> release warm ember heat & occasional subtle acoustic pluck!
+        emberHeat[c.i] = Math.min(1.0, emberHeat[c.i] + 0.65);
+        emberHeat[c.j] = Math.min(1.0, emberHeat[c.j] + 0.65);
+        fresh = 1;
+        if (Math.random() < 0.18) {
+          audio.pluckBond(Math.max(valence[c.i], valence[c.j]), pos[c.i * 3 + 1], false);
+        }
+      }
+      nextBonds.push({ i: c.i, j: c.j, dist: c.dist, str: nextStr, fresh });
+    }
+
+    // Smoothly decay released bonds so nothing pops abruptly
+    for (const [key, val] of bondStrength.entries()) {
+      if (!chosenKeys.has(key)) {
+        const decayed = val - dt * 3.2;
+        if (decayed <= 0.02) {
+          bondStrength.delete(key);
+        } else {
+          bondStrength.set(key, decayed);
+          const i = key >> 9;
+          const j = key & 511;
+          nextBonds.push({ i, j, dist: 0.3, str: decayed, fresh: 0 });
+        }
+      }
+    }
+
+    activeBonds = nextBonds;
+    state.bondCount = chosenKeys.size;
+
+    let v4Count = 0;
+    for (let i = 0; i < N; i++) {
+      if (valence[i] >= 4 || (valence[i] >= 3 && localPhase[i] > 1.55)) v4Count++;
+    }
+    state.crystalRatio = v4Count / N;
+
+    // Detect closed 6-membered Carbon Rings (C6 hexagons in sp² graphene & sp³ diamond chair cages)
+    const rings = [];
+    const seenRings = new Set();
+
+    for (let u = 0; u < N; u++) {
+      const nu = adj[u];
+      if (nu.length < 2) continue;
+      // Walk u - a - b - c and u - d - e - c where u is smallest index in ring
+      for (let ia = 0; ia < nu.length; ia++) {
+        const a = nu[ia];
+        if (a <= u) continue;
+        const na = adj[a];
+        for (let ib = 0; ib < na.length; ib++) {
+          const b = na[ib];
+          if (b <= u || b === a) continue;
+          const nb = adj[b];
+          for (let ic = 0; ic < nb.length; ic++) {
+            const c = nb[ic];
+            if (c <= u || c === a || c === b) continue;
+            // Now look for second disjoint arm u - d - e - c with a < d (eliminates mirror duplicate)
+            for (let id = ia + 1; id < nu.length; id++) {
+              const d = nu[id];
+              if (d <= u || d === b || d === c) continue;
+              const nd = adj[d];
+              for (let ie = 0; ie < nd.length; ie++) {
+                const e = nd[ie];
+                if (e <= u || e === a || e === b || e === c || e === d) continue;
+                if (!adj[e].includes(c)) continue;
+
+                // Chordless & regular C6 hexagon check (eliminates pinched/folded non-ring shards)
+                if (adj[u].includes(c) || adj[a].includes(e) || adj[b].includes(d)) continue;
+                if (adj[u].includes(b) || adj[u].includes(e) || adj[a].includes(c) || adj[a].includes(d) || adj[b].includes(e) || adj[c].includes(d)) continue;
+
+                const ringNodes = [u, a, b, c, e, d];
+                let mx = 0, my = 0, mz = 0, czSum = 0, phaseSum = 0;
+                for (let r = 0; r < 6; r++) {
+                  const idx = ringNodes[r];
+                  mx += pos[idx * 3];
+                  my += pos[idx * 3 + 1];
+                  mz += pos[idx * 3 + 2];
+                  czSum += camZ[idx];
+                  phaseSum += localPhase[idx];
+                }
+                mx /= 6; my /= 6; mz /= 6;
+
+                let rMin = 1e9, rMax = 0;
+                for (let r = 0; r < 6; r++) {
+                  const idx = ringNodes[r];
+                  const rad = Math.hypot(pos[idx * 3] - mx, pos[idx * 3 + 1] - my, pos[idx * 3 + 2] - mz);
+                  if (rad < rMin) rMin = rad;
+                  if (rad > rMax) rMax = rad;
+                }
+                if (rMax > 0.42 || rMin < rMax * 0.58) continue;
+
+                const sig = ringNodes.slice().sort((x, y) => x - y).join(',');
+                if (seenRings.has(sig)) continue;
+                seenRings.add(sig);
+
+                // Approximate ring normal in camera space for Fresnel & directional crystal glint
+                const ax = camX[a] - camX[u], ay = camY[a] - camY[u], az = camZ[a] - camZ[u];
+                const dx = camX[d] - camX[u], dy = camY[d] - camY[u], dz = camZ[d] - camZ[u];
+                let nx = ay * dz - az * dy;
+                let ny = az * dx - ax * dz;
+                let nz = ax * dy - ay * dx;
+                const nl = Math.max(1e-5, Math.hypot(nx, ny, nz));
+                nx /= nl; ny /= nl; nz /= nl;
+
+                rings.push({
+                  nodes: ringNodes,
+                  mx, my, mz,
+                  nx, ny, nz,
+                  depth: czSum / 6,
+                  phase: phaseSum / 6,
+                });
+                if (rings.length >= 380) break;
+              }
+              if (rings.length >= 380) break;
+            }
+            if (rings.length >= 380) break;
+          }
+          if (rings.length >= 380) break;
+        }
+        if (rings.length >= 380) break;
+      }
+      if (rings.length >= 380) break;
+    }
+
+    rings.sort((a, b) => a.depth - b.depth); // back-to-front painter's order
+    activeRings = rings;
+    state.ringCount = rings.length;
+  }
+
+  function stepPhysics(dt) {
+    // Advance global allotropic breathing cycle or honor locked phase
+    if (state.phaseMode === 0) {
+      state.cycleClock += dt * 0.028; // ~36s per full 3-phase breath
+      // Smooth triangular wave 0 -> 2 -> 0 pausing gently at Charcoal(0), Graphite(1), Crystal(2)
+      const w = (Math.sin(state.cycleClock * Math.PI * 2 - Math.PI * 0.25) * 0.5 + 0.5) * 2.0;
+      state.globalPhase += (w - state.globalPhase) * Math.min(1, dt * 1.4);
+    } else {
+      const targetP = state.phaseMode - 1; // 0, 1, or 2
+      state.globalPhase += (targetP - state.globalPhase) * Math.min(1, dt * 2.4);
+    }
+
+    // Propagate crystallization seeds along active bonds (graph-hop nucleation!)
+    const nextBoost = new Float32Array(seedBoost);
+    for (let k = 0; k < activeBonds.length; k++) {
+      const b = activeBonds[k];
+      if (b.str < 0.35) continue;
+      if (seedBoost[b.i] > seedBoost[b.j] + 0.08) {
+        nextBoost[b.j] = Math.min(1.0, nextBoost[b.j] + (seedBoost[b.i] - seedBoost[b.j]) * dt * 2.6);
+      } else if (seedBoost[b.j] > seedBoost[b.i] + 0.08) {
+        nextBoost[b.i] = Math.min(1.0, nextBoost[b.i] + (seedBoost[b.j] - seedBoost[b.i]) * dt * 2.6);
+      }
+    }
+
+    for (let i = 0; i < N; i++) {
+      seedBoost[i] = Math.max(0, nextBoost[i] - dt * 0.075);
+      emberHeat[i] = Math.max(0, emberHeat[i] - dt * 0.65);
+
+      // Hold-press annealing warms atoms near cursor in screen space & softens localPhase toward ember/graphite
+      let annealPull = 0;
+      if (state.cursorActive) {
+        const dScreen = Math.hypot(ndcX[i] - state.cursorNdcX, ndcY[i] - state.cursorNdcY);
+        if (state.holding && !state.dragMoved && dScreen < 0.36) {
+          const w = 1.0 - dScreen / 0.36;
+          emberHeat[i] = Math.min(1.0, emberHeat[i] + dt * 2.2 * w);
+          seedBoost[i] *= (1.0 - dt * 3.0 * w);
+          annealPull = -0.85 * w;
+        }
+      }
+
+      const desiredPhase = Math.max(0, Math.min(2.0, state.globalPhase + seedBoost[i] * 1.35 + annealPull));
+      localPhase[i] += (desiredPhase - localPhase[i]) * Math.min(1, dt * 2.8);
+
+      const tgt = sampleTarget(i, localPhase[i], state.time);
+      const ix = i * 3;
+      let fx = (tgt[0] - pos[ix]) * 5.2;
+      let fy = (tgt[1] - pos[ix + 1]) * 5.2;
+      let fz = (tgt[2] - pos[ix + 2]) * 5.2;
+
+      // Subtle cursor breath response on nearby projected atoms
+      if (state.cursorActive && !state.dragging) {
+        const dx = ndcX[i] - state.cursorNdcX;
+        const dy = ndcY[i] - state.cursorNdcY;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 0.09) {
+          const push = (state.holding ? 0.9 : 0.24) * Math.exp(-d2 * 28.0);
+          fx += (Math.random() - 0.5) * push;
+          fy += (Math.random() - 0.5) * push;
+          fz += (Math.random() - 0.5) * push;
+        }
+      }
+
+      vel[ix] = (vel[ix] + fx * dt) * 0.84;
+      vel[ix + 1] = (vel[ix + 1] + fy * dt) * 0.84;
+      vel[ix + 2] = (vel[ix + 2] + fz * dt) * 0.84;
+
+      pos[ix] += vel[ix] * dt;
+      pos[ix + 1] += vel[ix + 1] * dt;
+      pos[ix + 2] += vel[ix + 2] * dt;
+    }
+
+    // Gentle drift of ambient charcoal/ember motes
+    for (let i = 0; i < MOTE_COUNT; i++) {
+      const m = i * 4;
+      const ang = 0.14 * dt * (0.5 + motes[m + 3]);
+      const c = Math.cos(ang), s = Math.sin(ang);
+      const x = motes[m], z = motes[m + 2];
+      motes[m] = x * c - z * s;
+      motes[m + 2] = x * s + z * c;
+      motes[m + 1] += Math.sin(state.time * 0.5 + i) * 0.03 * dt;
+    }
+  }
+
+  // --- 6. Build GPU Vertex Buffers Each Frame ---
+  function buildRenderBuffers() {
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    const aspect = canvas.width / Math.max(1, canvas.height);
+
+    // 1. Hexagonal C6 Ring Facets
+    let fCount = 0;
+    for (let r = 0; r < activeRings.length; r++) {
+      const ring = activeRings[r];
+      if (fCount + 18 > MAX_FACET_VERTS) break;
+      const [mcx, mcy] = projectPoint(ring.mx, ring.my, ring.mz, cy, sy, cp, sp, aspect, state.zoom);
+
+      // Lighting: angled warm key light + crystal Fresnel rim
+      const lightDot = Math.abs(ring.nx * 0.42 + ring.ny * 0.58 + ring.nz * 0.70);
+      const fresnel = Math.pow(1.0 - Math.min(1, Math.abs(ring.nz)), 1.6);
+      const isCrystal = Math.max(0, Math.min(1, ring.phase - 0.85));
+
+      // Graphite = warm smoked slate-silver; Crystal = translucent diamond-amber with cool quartz edge glint
+      const cr = 0.42 + 0.38 * lightDot + 0.18 * isCrystal * fresnel;
+      const cg = 0.40 + 0.38 * lightDot + 0.16 * isCrystal;
+      const cb = 0.37 + 0.38 * lightDot + 0.28 * isCrystal * (0.45 + 0.55 * fresnel);
+      const alpha = (0.065 + 0.115 * isCrystal) * (0.55 + 0.62 * lightDot);
+
+      for (let k = 0; k < 6; k++) {
+        const n0 = ring.nodes[k];
+        const n1 = ring.nodes[(k + 1) % 6];
+        let o = fCount * 6;
+        facetData[o] = mcx; facetData[o + 1] = mcy;
+        facetData[o + 2] = cr; facetData[o + 3] = cg; facetData[o + 4] = cb; facetData[o + 5] = alpha * 1.2;
+
+        o += 6;
+        facetData[o] = ndcX[n0]; facetData[o + 1] = ndcY[n0];
+        facetData[o + 2] = cr * 0.92; facetData[o + 3] = cg * 0.94; facetData[o + 4] = cb; facetData[o + 5] = alpha * 0.85;
+
+        o += 6;
+        facetData[o] = ndcX[n1]; facetData[o + 1] = ndcY[n1];
+        facetData[o + 2] = cr * 0.92; facetData[o + 3] = cg * 0.94; facetData[o + 4] = cb; facetData[o + 5] = alpha * 0.85;
+
+        fCount += 3;
+      }
+    }
+
+    // 2. Volumetric Quad Bond Struts (sorted back-to-front)
+    const sortedBonds = activeBonds.slice(0, MAX_BONDS).sort((a, b) =>
+      (camZ[a.i] + camZ[a.j]) - (camZ[b.i] + camZ[b.j])
+    );
+
+    let bVerts = 0;
+    const pxW = 2.0 / Math.max(1, canvas.width);
+    const pxH = 2.0 / Math.max(1, canvas.height);
+
+    for (let k = 0; k < sortedBonds.length; k++) {
+      const b = sortedBonds[k];
+      const i = b.i, j = b.j;
+      const x0 = ndcX[i], y0 = ndcY[i];
+      const x1 = ndcX[j], y1 = ndcY[j];
+      const dx = (x1 - x0) * aspect;
+      const dy = y1 - y0;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-5) continue;
+
+      const avgZ = 0.5 * (camZ[i] + camZ[j]);
+      const depthFog = Math.max(0.28, Math.min(1.12, 0.78 + avgZ * 0.34));
+      const avgPhase = 0.5 * (localPhase[i] + localPhase[j]);
+      const heat = Math.max(emberHeat[i], emberHeat[j]);
+      const both4 = (valence[i] >= 4 && valence[j] >= 4) ? 1.0 : 0.0;
+
+      // Thickness in pixels scales with perspective & bond strength
+      const halfPx = (2.1 + 1.35 * both4 + 1.2 * heat) * state.dpr * Math.sqrt(state.zoom) * (0.72 + 0.32 * depthFog);
+      const nx = (-dy / len) * halfPx * pxW;
+      const ny = (dx / len) * halfPx * pxH * aspect;
+
+      // Color blend: Charcoal Ember (#e57242) -> Graphite Brushed Silver (#c4c8cf) -> Crystal Quartz-Gold (#edf2fa)
+      let r, g, bl;
+      if (avgPhase < 1.0) {
+        const t = avgPhase;
+        r = 0.86 + (0.72 - 0.86) * t;
+        g = 0.44 + (0.74 - 0.44) * t;
+        bl = 0.25 + (0.78 - 0.25) * t;
+      } else {
+        const t = Math.min(1, avgPhase - 1.0);
+        r = 0.72 + (0.88 - 0.72) * t;
+        g = 0.74 + (0.89 - 0.74) * t;
+        bl = 0.78 + (0.94 - 0.78) * t;
+      }
+      // Fresh bond-clasp ember glow
+      r = r + (0.98 - r) * heat * 0.75;
+      g = g + (0.50 - g) * heat * 0.55;
+      bl = bl * (1.0 - heat * 0.55);
+
+      r *= depthFog; g *= depthFog; bl *= depthFog;
+      // Controlled luminance so dense 3D cores stay crisp and architectural without over-burn
+      const alpha = Math.min(0.68, b.str * (0.28 + 0.26 * depthFog + 0.12 * both4 + 0.18 * heat));
+
+      const p0x = x0 - nx, p0y = y0 - ny;
+      const p1x = x0 + nx, p1y = y0 + ny;
+      const p2x = x1 + nx, p2y = y1 + ny;
+      const p3x = x1 - nx, p3y = y1 - ny;
+
+      const writeV = (vx, vy, uu, vv) => {
+        const o = bVerts * 8;
+        bondData[o] = vx; bondData[o + 1] = vy;
+        bondData[o + 2] = uu; bondData[o + 3] = vv;
+        bondData[o + 4] = r; bondData[o + 5] = g; bondData[o + 6] = bl; bondData[o + 7] = alpha;
+        bVerts++;
+      };
+
+      writeV(p0x, p0y, -1, 0);
+      writeV(p1x, p1y,  1, 0);
+      writeV(p2x, p2y,  1, 1);
+      writeV(p0x, p0y, -1, 0);
+      writeV(p2x, p2y,  1, 1);
+      writeV(p3x, p3y, -1, 1);
+    }
+
+    // 3. Carbon Atoms + Floating Motes (sorted back-to-front)
+    const items = [];
+    for (let i = 0; i < N; i++) items.push({ kind: 0, idx: i, z: camZ[i] });
+    for (let i = 0; i < MOTE_COUNT; i++) {
+      const m = i * 4;
+      const [mx, my, mz, ms] = projectPoint(motes[m], motes[m + 1], motes[m + 2], cy, sy, cp, sp, aspect, state.zoom);
+      items.push({ kind: 1, idx: i, z: mz, x: mx, y: my, s: ms });
+    }
+    items.sort((a, b) => a.z - b.z);
+
+    let nCount = 0;
+    for (let k = 0; k < items.length; k++) {
+      const it = items[k];
+      const o = nCount * 8;
+      if (it.kind === 0) {
+        const i = it.idx;
+        const v = valence[i];
+        const ph = localPhase[i];
+        const heat = emberHeat[i];
+        const fog = Math.max(0.3, Math.min(1.15, 0.8 + it.z * 0.35));
+
+        let r, g, bl, shape;
+        if (v <= 1) {
+          // Unbonded / 1-hand charcoal ember spark
+          r = 0.94; g = 0.46; bl = 0.24;
+          shape = 0.0;
+        } else if (v < 4 && ph < 1.45) {
+          // 2-3 hand sp² graphite vertex
+          r = 0.84; g = 0.81; bl = 0.76;
+          shape = 0.45;
+        } else {
+          // 4-hand sp³ tetrahedral diamond vertex
+          r = 0.98; g = 0.92; bl = 0.80;
+          shape = 1.0;
+        }
+
+        r = (r + (0.99 - r) * heat * 0.7) * fog;
+        g = (g + (0.52 - g) * heat * 0.5) * fog;
+        bl = bl * (1.0 - heat * 0.5) * fog;
+
+        const basePx = (v >= 4 ? 7.8 : (v <= 1 ? 6.2 : 6.6)) + heat * 2.8;
+        const size = Math.max(2.5, Math.min(24.0, basePx * state.dpr * perspS[i] * 1.45));
+
+        nodeData[o] = ndcX[i];
+        nodeData[o + 1] = ndcY[i];
+        nodeData[o + 2] = size;
+        nodeData[o + 3] = r;
+        nodeData[o + 4] = g;
+        nodeData[o + 5] = bl;
+        nodeData[o + 6] = Math.min(0.96, 0.62 + 0.32 * fog);
+        nodeData[o + 7] = shape;
+      } else {
+        const m = it.idx * 4;
+        const seed = motes[m + 3];
+        const emberness = 1.0 - Math.min(1, state.globalPhase * 0.55);
+        nodeData[o] = it.x;
+        nodeData[o + 1] = it.y;
+        nodeData[o + 2] = Math.max(1.5, (2.2 + seed * 2.4) * state.dpr * it.s * 1.2);
+        nodeData[o + 3] = 0.85 * emberness + 0.55 * (1 - emberness);
+        nodeData[o + 4] = 0.44 * emberness + 0.54 * (1 - emberness);
+        nodeData[o + 5] = 0.24 * emberness + 0.56 * (1 - emberness);
+        nodeData[o + 6] = 0.16 + 0.22 * emberness * seed;
+        nodeData[o + 7] = 0.0;
+      }
+      nCount++;
+    }
+
+    return { fCount, bVerts, nCount };
+  }
+
+  // --- 7. Pointer, Orbit, Crystallization Seed & UI ---
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.dpr = dpr;
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+
+  function updateCursorNdc(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    state.cursorNdcX = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    state.cursorNdcY = 1 - ((clientY - rect.top) / Math.max(1, rect.height)) * 2;
+  }
+
+  function plantCrystalSeedAtScreen(nx, ny) {
+    // Find nearest foreground carbon atom to the clicked screen point and nucleate sp³ crystal outward!
+    let best = -1;
+    let bestScore = 1e9;
+    for (let i = 0; i < N; i++) {
+      const d = Math.hypot(ndcX[i] - nx, ndcY[i] - ny) - camZ[i] * 0.06;
+      if (d < bestScore) {
+        bestScore = d;
+        best = i;
+      }
+    }
+    if (best < 0) return;
+    const bx = pos[best * 3], by = pos[best * 3 + 1], bz = pos[best * 3 + 2];
+    for (let i = 0; i < N; i++) {
+      const d = Math.hypot(pos[i * 3] - bx, pos[i * 3 + 1] - by, pos[i * 3 + 2] - bz);
+      if (d < 0.62) {
+        const w = Math.exp(-(d * d) / 0.16);
+        seedBoost[i] = Math.min(1.0, seedBoost[i] + 0.95 * w);
+        emberHeat[i] = Math.min(1.0, emberHeat[i] + 0.75 * w);
+      }
+    }
+    audio.pluckBond(4, by, true);
+  }
+
+  const toastEl = $('audioToast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3600);
+  }
+
+  async function tryUnlockAudio() {
+    if (audio.muted) return;
+    const ok = await audio.unlock();
+    if (ok) toastEl.classList.remove('show');
+    else if (audio.blocked) showToast(COPY[state.lang].toast);
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    tryUnlockAudio();
+    canvas.setPointerCapture(e.pointerId);
+    updateCursorNdc(e.clientX, e.clientY);
+    state.cursorActive = true;
+    state.dragging = true;
+    state.dragMoved = false;
+    state.holding = true;
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+    state.downTime = performance.now();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    updateCursorNdc(e.clientX, e.clientY);
+    state.cursorActive = true;
+    if (state.dragging) {
+      const dx = e.clientX - state.lastX;
+      const dy = e.clientY - state.lastY;
+      if (state.dragMoved || Math.hypot(dx, dy) > 5) {
+        state.dragMoved = true;
+        state.holding = false;
+        state.velYaw = dx * 0.0058;
+        state.velPitch = dy * 0.0052;
+        state.yaw += state.velYaw;
+        state.pitch = Math.max(-1.28, Math.min(1.28, state.pitch + state.velPitch));
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    const heldMs = performance.now() - state.downTime;
+    if (state.dragging && !state.dragMoved && heldMs < 380) {
+      updateCursorNdc(e.clientX, e.clientY);
+      plantCrystalSeedAtScreen(state.cursorNdcX, state.cursorNdcY);
+    }
+    state.dragging = false;
+    state.holding = false;
+  });
+
+  canvas.addEventListener('pointerleave', () => {
+    state.cursorActive = false;
+    state.dragging = false;
+    state.holding = false;
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * 0.0012);
+    state.targetZoom = Math.max(0.64, Math.min(2.45, state.targetZoom * factor));
+  }, { passive: false });
+
+  function applyCopy() {
+    const c = COPY[state.lang];
+    document.documentElement.lang = state.lang;
+    $('textBtn').textContent = state.uiQuiet ? c.textShow : c.textHide;
+    $('langBtn').textContent = c.langBtn;
+    $('backBtn').textContent = c.backBtn;
+    $('closeModalBtn').textContent = c.closeBtn;
+    $('titleText').textContent = c.title;
+    $('ledeText').textContent = c.lede;
+    $('hintText').textContent = c.hint;
+    $('phaseBtn').textContent = c.phases[state.phaseMode];
+    $('phaseBtn').setAttribute('aria-pressed', state.phaseMode > 0 ? 'true' : 'false');
+    $('seedBtn').textContent = c.seedBtn;
+    $('soundBtn').textContent = audio.muted ? c.soundOff : c.soundOn;
+    $('soundBtn').setAttribute('aria-pressed', audio.muted ? 'false' : 'true');
+    $('pauseBtn').textContent = state.paused ? c.pauseOn : c.pauseOff;
+    $('pauseBtn').setAttribute('aria-pressed', state.paused ? 'true' : 'false');
+    $('modalTitle').textContent = c.modalTitle;
+    $('modalP1').textContent = c.modalP1;
+    $('modalP2').textContent = c.modalP2;
+    $('modalP3').textContent = c.modalP3;
+    $('modalNote').textContent = c.modalNote;
+    $('dlHtmlBtn').textContent = c.dlHtml;
+    $('dlCodeBtn').textContent = c.dlCode;
+  }
+
+  $('textBtn').onclick = () => {
+    state.uiQuiet = !state.uiQuiet;
+    document.body.classList.toggle('ui-quiet', state.uiQuiet);
+    applyCopy();
+  };
+
+  $('langBtn').onclick = () => {
+    state.lang = state.lang === 'ko' ? 'en' : 'ko';
+    applyCopy();
+  };
+
+  $('phaseBtn').onclick = () => {
+    tryUnlockAudio();
+    state.phaseMode = (state.phaseMode + 1) % 4;
+    applyCopy();
+  };
+
+  $('seedBtn').onclick = () => {
+    tryUnlockAudio();
+    plantCrystalSeedAtScreen(0, 0);
+  };
+
+  $('soundBtn').onclick = () => {
+    if (!audio.ctx) {
+      audio.setMuted(false);
+      tryUnlockAudio();
+    } else {
+      audio.setMuted(!audio.muted);
+    }
+    applyCopy();
+  };
+
+  $('pauseBtn').onclick = () => {
+    state.paused = !state.paused;
+    applyCopy();
+  };
+
+  $('backBtn').onclick = () => { $('modalBackdrop').hidden = false; };
+  $('closeModalBtn').onclick = () => { $('modalBackdrop').hidden = true; };
+  $('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target === $('modalBackdrop')) $('modalBackdrop').hidden = true;
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') $('modalBackdrop').hidden = true;
+    if (e.key === ' ') {
+      e.preventDefault();
+      state.paused = !state.paused;
+      applyCopy();
+    }
+    if (e.key === '0') { state.phaseMode = 0; applyCopy(); }
+    if (e.key === '1') { state.phaseMode = 1; applyCopy(); }
+    if (e.key === '2') { state.phaseMode = 2; applyCopy(); }
+    if (e.key === '3') { state.phaseMode = 3; applyCopy(); }
+  });
+
+  function downloadBlob(name, text, type) {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  $('dlHtmlBtn').onclick = () => downloadBlob('RuaField_Carbon_01_Allotrope.html', originalHTML, 'text/html;charset=utf-8');
+  $('dlCodeBtn').onclick = () => downloadBlob('allotrope_carbon01.js', $('carbon-allotrope-code').textContent.trim(), 'text/javascript;charset=utf-8');
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) audio.suspendForHidden();
+    else audio.resumeIfWanted();
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  applyCopy();
+  setTimeout(() => { tryUnlockAudio(); }, 450);
+
+  // Warm-start physics so opening frame shows an already-clasped living carbon structure
+  for (let w = 0; w < 22; w++) {
+    updateProjection();
+    stepPhysics(0.03);
+    rebuildBondsAndRings(0.03);
+  }
+
+  // --- 8. Main Render Loop ---
+  let lastTs = performance.now();
+  let hudTick = 0;
+
+  function frame(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+
+    state.zoom += (state.targetZoom - state.zoom) * 0.11;
+    const targetHeat = state.cursorActive ? (state.holding && !state.dragMoved ? 1.0 : 0.42) : 0.0;
+    state.cursorHeat += (targetHeat - state.cursorHeat) * 0.1;
+
+    if (!state.dragging) {
+      state.velYaw *= 0.93;
+      state.velPitch *= 0.92;
+      const autoSpin = state.paused ? 0.0 : 0.085 * dt;
+      state.yaw += state.velYaw + autoSpin;
+      state.pitch = Math.max(-1.28, Math.min(1.28, state.pitch + state.velPitch));
+    }
+
+    if (!state.paused) {
+      state.time += dt;
+      stepPhysics(dt);
+    }
+
+    updateProjection();
+    if (!state.paused) {
+      rebuildBondsAndRings(dt);
+    }
+    audio.update(state.globalPhase, state.crystalRatio, state.ringCount);
+
+    const { fCount, bVerts, nCount } = buildRenderBuffers();
+
+    // Pass 1: Warm Charcoal-Slate Background
+    gl.disable(gl.BLEND);
+    gl.useProgram(bgProg);
+    gl.bindVertexArray(bgVao);
+    gl.uniform2f(bgUni.uRes, canvas.width, canvas.height);
+    gl.uniform1f(bgUni.uTime, state.time);
+    gl.uniform1f(bgUni.uAllotrope, state.globalPhase);
+    gl.uniform2f(bgUni.uCursorNdc, state.cursorNdcX, state.cursorNdcY);
+    gl.uniform1f(bgUni.uCursorHeat, state.cursorHeat);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Pass 2: Translucent 6-Membered Carbon Ring Facets
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    if (fCount > 0) {
+      gl.useProgram(facetProg);
+      gl.bindVertexArray(facetVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, facetBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, facetData.subarray(0, fCount * 6));
+      gl.drawArrays(gl.TRIANGLES, 0, fCount);
+    }
+
+    // Pass 3: Volumetric Covalent Bond Struts (soft luminous blend)
+    if (bVerts > 0) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.useProgram(bondProg);
+      gl.bindVertexArray(bondVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bondBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, bondData.subarray(0, bVerts * 8));
+      gl.drawArrays(gl.TRIANGLES, 0, bVerts);
+    }
+
+    // Pass 4: Faceted Carbon Atoms & Ember Motes
+    if (nCount > 0) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(nodeProg);
+      gl.bindVertexArray(nodeVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, nodeBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, nodeData.subarray(0, nCount * 8));
+      gl.drawArrays(gl.POINTS, 0, nCount);
+    }
+    gl.bindVertexArray(null);
+
+    hudTick++;
+    if (hudTick % 12 === 0) {
+      let meanP = 0;
+      for (let i = 0; i < N; i++) meanP += localPhase[i];
+      meanP /= N;
+      const names = COPY[state.lang].phaseShort;
+      const pLabel = meanP < 0.62
+        ? names[0]
+        : meanP < 1.38
+          ? names[1]
+          : names[2];
+      $('telemetry').textContent =
+        `phase ${pLabel} · atoms ${N} · bonds ${state.bondCount} · C₆-rings ${state.ringCount} · crystal ${state.crystalRatio.toFixed(2)} · zoom ${state.zoom.toFixed(2)}×`;
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  window.__carbonAllotrope = () => ({
+    artwork: 'RuaField_Carbon_01_Allotrope',
+    author: 'Sian (Gemini 4 Carbon)',
+    atoms: N,
+    bonds: state.bondCount,
+    hexRings: state.ringCount,
+    crystalRatio: Number(state.crystalRatio.toFixed(4)),
+    globalPhase: Number(state.globalPhase.toFixed(3)),
+    phaseMode: state.phaseMode,
+    zoom: Number(state.zoom.toFixed(3)),
+    paused: state.paused,
+  });
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
