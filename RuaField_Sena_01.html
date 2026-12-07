@@ -15,9 +15,9 @@
   button { font-family:inherit; }
   .top button { all:unset; cursor:pointer; color:var(--dim); font-size:12px; }
   .top button:hover, .top button.on { color:var(--text); }
-  .card { left:40px; top:22vh; max-width:360px; }
+  .card { left:40px; top:20vh; max-width:440px; }
   .card .kicker { font-size:11px; letter-spacing:.2em; color:#8fa3b8; font-style:italic; margin-bottom:14px; }
-  .card h1 { font-weight:400; font-size:40px; line-height:1.25; margin:0 0 18px; color:#e6e1d6; }
+  .card h1 { font-weight:400; font-size:clamp(40px,4.4vw,72px); line-height:1.18; margin:0 0 22px; color:#e6e1d6; letter-spacing:-.01em; }
   .card p { font-size:14px; line-height:1.9; margin:0; color:var(--text); opacity:.85; }
   .foot { left:40px; bottom:26px; font-size:12px; color:var(--dim); line-height:1.8; }
   .sig { right:28px; bottom:26px; font-size:11px; letter-spacing:.14em; color:var(--dim); font-style:italic; }
@@ -52,7 +52,7 @@
   .row input[type=range] { accent-color:#c9b48a; width:140px; }
   .panel .credit { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; font-size:11px; color:var(--dim); font-family:"Consolas",monospace; line-height:1.7; }
   .state td { padding:2px 14px 2px 0; font-size:12px; } .state td:first-child { color:var(--dim); }
-  @media (max-width:640px){ .card{left:22px; top:14vh; max-width:80vw} .card h1{font-size:30px} .foot{left:22px; right:22px} }
+  @media (max-width:640px){ .card{left:22px; top:14vh; max-width:84vw} .card h1{font-size:38px} .foot{left:22px; right:22px} }
 </style>
 </head>
 <body>
