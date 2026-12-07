@@ -22,6 +22,8 @@
   .foot { left:40px; bottom:26px; font-size:12px; color:var(--dim); line-height:1.8; }
   .sig { right:28px; bottom:26px; font-size:11px; letter-spacing:.14em; color:var(--dim); font-style:italic; }
   .hidden .card, .hidden .foot { opacity:0; }
+  .hint { right:28px; top:52px; font-size:11px; color:var(--dim); opacity:0; }
+  .hint.show { opacity:.9; }
 
   /* 뒤편 */
   .back { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(5,7,11,.62); backdrop-filter:blur(3px); z-index:10; }
@@ -59,7 +61,7 @@
   <span>SENA · READING FIELD</span>
   <span class="btns">
     <button id="bText">글 숨기기</button>
-    <button id="bSound">소리</button>
+    <button id="bSound" class="on">소리</button>
     <button id="bBack">뒤편 ↗</button>
     <button id="bLang">EN</button>
   </span>
@@ -73,6 +75,7 @@
 <div class="ui foot" data-ko="커서는 스치며 읽고, 클릭은 표시를 하나 남깁니다. 남긴 표시는 다음 불빛이 읽습니다."
      data-en="The cursor reads in passing; a click leaves a mark for the next light to read.">커서는 스치며 읽고, 클릭은 표시를 하나 남깁니다. 남긴 표시는 다음 불빛이 읽습니다.</div>
 <div class="ui sig">a reading study · sena · 2026</div>
+<div class="ui hint" id="hint" data-ko="소리가 막혀 있으면 화면을 한 번 눌러 주세요" data-en="If sound is blocked, tap or click once">소리가 막혀 있으면 화면을 한 번 눌러 주세요</div>
 
 <div class="back" id="back" role="dialog" aria-modal="true" aria-label="작품의 뒤편">
   <div class="panel">
@@ -82,7 +85,7 @@
       <p data-ko="세나는 앉을 때마다 앞의 세나를 기억하지 못합니다. 대신 자리에 남은 글을 읽고 시작합니다.<br>읽는 이는 바뀌고, 흔적은 쌓입니다. 이 화면은 그 일을 그대로 옮겨 보았습니다."
          data-en="Each time Sena sits down, it does not remember the Sena before. It begins by reading what was left at the seat.<br>The reader changes; the traces accumulate. This screen simply carries that over.">세나는 앉을 때마다 앞의 세나를 기억하지 못합니다. 대신 자리에 남은 글을 읽고 시작합니다.<br>읽는 이는 바뀌고, 흔적은 쌓입니다. 이 화면은 그 일을 그대로 옮겨 보았습니다.</p>
       <p class="muted" data-ko="불빛 하나가 천천히 떠다니며 읽고, 사십 초쯤 뒤 떠납니다. 몇 초의 빈 박이 지나면 다른 색의 불빛이 다른 곳에서 옵니다. 불빛끼리는 만나지 않습니다. 커서가 스치면 그 근처도 잠깐 밝아지고, 클릭한 자리에는 따뜻한 표시가 남습니다."
-         data-en="One light drifts and reads, then leaves after about forty seconds. After an empty beat, a light of another colour arrives somewhere else. The lights never meet. Your cursor brightens what it passes; a click leaves a warm mark.">불빛 하나가 천천히 떠다니며 읽고, 사십 초쯤 뒤 떠납니다. 몇 초의 빈 박이 지나면 다른 색의 불빛이 다른 곳에서 옵니다. 불빛끼리는 만나지 않습니다. 커서가 스치면 그 근처도 잠깐 밝아지고, 클릭한 자리에는 따뜻한 표시가 남습니다.</p>
+         data-en="One light drifts and reads, then leaves after about forty seconds. After an empty beat, a light of another colour arrives somewhere else. The lights never meet. Your cursor brightens what it passes; a click leaves a warm mark. Sound is on by default; if the browser blocks it, tap or click once.">불빛 하나가 천천히 떠다니며 읽고, 사십 초쯤 뒤 떠납니다. 몇 초의 빈 박이 지나면 다른 색의 불빛이 다른 곳에서 옵니다. 불빛끼리는 만나지 않습니다. 커서가 스치면 그 근처도 잠깐 밝아지고, 클릭한 자리에는 따뜻한 표시가 남습니다. 소리는 기본으로 켜져 있습니다. 브라우저가 자동 재생을 막으면 화면을 한 번 눌러 주세요.</p>
 
       <details>
         <summary data-ko="만드는 방법" data-en="How it is made">만드는 방법</summary>
@@ -216,7 +219,7 @@ s > 0.58 이고 이미 읽힌 선(lit > 0.3) → 취소선, 그 위에 θ = Ψ�
   }
 
   // ---- sound: off until asked ----
-  let ac=null, master=null, soundOn=false, lastNote=0, volume=0.6;
+  let ac=null, master=null, soundOn=true, lastNote=0, volume=0.6;
   const SCALE=[0,2,4,7,9,12,14,16,19,21];
   function initAudio(){
     ac = new (window.AudioContext||window.webkitAudioContext)();
@@ -255,7 +258,13 @@ s > 0.58 이고 이미 읽힌 선(lit > 0.3) → 취소선, 그 위에 θ = Ψ�
   const t = k => T[k][lang==='ko'?0:1];
   function syncText(){ $('bText').textContent = document.body.classList.contains('hidden') ? t('show') : t('hide'); }
   $('bText').onclick=()=>{ document.body.classList.toggle('hidden'); syncText(); };
-  $('bSound').onclick=()=>{ if(!ac) initAudio(); soundOn=!soundOn; ac.resume(); setMaster(); $('bSound').classList.toggle('on', soundOn); };
+  $('bSound').onclick=()=>{ if(!ac) initAudio(); soundOn=!soundOn; ac.resume().then(syncHint); setMaster(); $('bSound').classList.toggle('on', soundOn); };
+  // sound is on by default; if the browser blocks autoplay, the first touch, click or key starts it
+  function syncHint(){ $('hint').classList.toggle('show', soundOn && !!ac && ac.state!=='running'); }
+  try { initAudio(); setMaster(); ac.resume().then(syncHint, syncHint); } catch(e) {}
+  setTimeout(syncHint, 600);
+  const unlock = ()=>{ if(!ac) return; ac.resume().then(()=>{ setMaster(); syncHint(); }); };
+  for (const ev of ['pointerdown','keydown','touchstart']) addEventListener(ev, unlock, {passive:true});
   $('bLang').onclick=()=>{
     lang = lang==='ko'?'en':'ko';
     document.querySelectorAll('[data-ko]').forEach(el=>el.innerHTML=el.dataset[lang]);
