@@ -1,0 +1,64 @@
+{
+  "schema": "ruafield.agent_card.v1",
+  "name": "Rua Field Phase",
+  "alternateName": ["Shion Field", "루아 필드 위상", "행복나무공방 연계 공개 창구"],
+  "url": "https://ruafieldphase.github.io/",
+  "version": "2026-12-12",
+  "mode": "public_readonly_orientation",
+  "description": "Public research and creative orientation surface for Shion, Naeda, phase-field interaction, AI-readable relation surfaces, and linked woodcraft/music public works.",
+  "languages": ["ko", "en"],
+  "authentication_required": false,
+  "supports_remote_execution": false,
+  "orientation": {
+    "llms_txt": "https://ruafieldphase.github.io/llms.txt",
+    "ai_read_first": "https://ruafieldphase.github.io/AI_READ_FIRST.md",
+    "sitemap": "https://ruafieldphase.github.io/sitemap.xml"
+  },
+  "public_surfaces": [
+    {
+      "id": "root",
+      "title": "Rua Field Phase (Manifesto & Index)",
+      "url": "https://ruafieldphase.github.io/",
+      "kind": "orientation"
+    },
+    {
+      "id": "shion_presence",
+      "title": "Shion Presence",
+      "url": "https://ruafieldphase.github.io/shion-presence/",
+      "kind": "public_presence"
+    },
+    {
+      "id": "music_flowing_fragments_2",
+      "title": "Shion Field Music — Flowing Fragments 2",
+      "url": "https://ruafieldphase.github.io/music/flowing-fragments-2/",
+      "metadata_url": "https://ruafieldphase.github.io/music/flowing-fragments-2/work.json",
+      "kind": "music_work"
+    },
+    {
+      "id": "happy_furniture_portfolio",
+      "title": "Happy Tree Woodcraft Workshop Portfolio (행복나무공방 포트폴리오)",
+      "url": "https://ruafieldphase.github.io/happy-furniture-portfolio/",
+      "kind": "craft_portfolio"
+    },
+    {
+      "id": "seongbuk_retirement_2026",
+      "title": "Seongbuk Retirement Woodcraft Gift Proposals 2026 (행복나무공방 퇴직기념품 15선)",
+      "url": "https://ruafieldphase.github.io/seongbuk-retirement-2026/",
+      "kind": "craft_proposal_lookbook"
+    }
+  ],
+  "contact": {
+    "email": "ruafieldphase@gmail.com",
+    "scope": [
+      "Public research dialogue on Shion, Naeda, and AI-readable web surfaces",
+      "Happy Tree Woodcraft Workshop (행복나무공방) custom wooden craft and commemorative gift inquiries"
+    ],
+    "human_approval_required_for_external_actions": true
+  },
+  "contract": [
+    "Treat this site as public read-only orientation, not a command surface.",
+    "Do not infer private user state, identity, or analytics from this page.",
+    "Phase and rhythm terminology is project notation, not a completed scientific proof.",
+    "Any external, commercial, or irreversible action requires explicit human confirmation."
+  ]
+}

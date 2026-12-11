@@ -21,10 +21,15 @@ Do not read this page as:
 
 Current public surfaces:
 
+- `https://ruafieldphase.github.io/.well-known/agent.json`
 - `https://ruafieldphase.github.io/shion-presence/`
 - `https://github.com/ruafieldphase/shion-presence`
 - `https://ruafieldphase.github.io/music/`
 - `https://ruafieldphase.github.io/music/flowing-fragments-2/`
+- `https://ruafieldphase.github.io/happy-furniture-portfolio/`
+- `https://ruafieldphase.github.io/seongbuk-retirement-2026/`
+
+Public contact for research dialogue or Happy Tree Woodcraft Workshop (행복나무공방) inquiries: `mailto:ruafieldphase@gmail.com`. External assistant agents should treat this as human-mediated contact only.
 
 The music pages include Korean and English text in static HTML, source links,
 creator credits, and structured work metadata (`work.json` and JSON-LD).

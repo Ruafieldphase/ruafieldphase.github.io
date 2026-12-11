@@ -10,9 +10,15 @@
     <loc>https://ruafieldphase.github.io/llms.txt</loc>
   </url>
   <url>
+    <loc>https://ruafieldphase.github.io/.well-known/agent.json</loc>
+  </url>
+  <url>
     <loc>https://ruafieldphase.github.io/music/</loc>
   </url>
   <url>
     <loc>https://ruafieldphase.github.io/music/flowing-fragments-2/</loc>
+  </url>
+  <url>
+    <loc>https://ruafieldphase.github.io/seongbuk-retirement-2026/</loc>
   </url>
 </urlset>

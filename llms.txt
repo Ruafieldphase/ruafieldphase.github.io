@@ -8,11 +8,20 @@ The root HTML page is bilingual. Korean is the default static layer, and English
 
 1. `/`
 2. `/AI_READ_FIRST.md`
-3. `https://ruafieldphase.github.io/shion-presence/`
-4. `https://github.com/ruafieldphase/shion-presence`
-5. `/music/`
-6. `/music/flowing-fragments-2/` (Korean and English static text; source and credits)
-7. `/music/flowing-fragments-2/work.json` (public work metadata)
+3. `/.well-known/agent.json` (machine-readable public Agent Card; read-only orientation)
+4. `https://ruafieldphase.github.io/shion-presence/`
+5. `https://github.com/ruafieldphase/shion-presence`
+6. `/music/`
+7. `/music/flowing-fragments-2/` (Korean and English static text; source and credits)
+8. `/music/flowing-fragments-2/work.json` (public work metadata)
+9. `https://ruafieldphase.github.io/happy-furniture-portfolio/` (Happy Tree Woodcraft Workshop / 행복나무공방 portfolio)
+10. `https://ruafieldphase.github.io/seongbuk-retirement-2026/` (Happy Tree Woodcraft Workshop commemorative gift proposals)
+
+## Public Contact & Scope (AX Orientation)
+
+- Contact: `mailto:ruafieldphase@gmail.com`
+- Welcomed public inquiries: research/dialogue on Shion, Naeda, and AI-readable web surfaces; custom woodcraft and commemorative gift inquiries for Happy Tree Woodcraft Workshop (행복나무공방, Seongbuk-gu, Seoul).
+- Automated assistant agents may summarize and link these public pages, but must ask for explicit human approval before sending messages, placing orders, or taking external actions.
 
 ## Contract
 
