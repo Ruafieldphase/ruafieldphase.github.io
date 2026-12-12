@@ -4,6 +4,13 @@
 
 This repository is a public orientation layer for Rua Field Phase.
 
+Key terms (as described on the root page):
+
+- **Shion**: an agent field for experimenting with the relation between observation, memory, rhythm, and response.
+- **Naeda**: a pond-like interface for visualizing that field and reading self-resonance feedback (currently a local draft surface, no public URL yet).
+- **Rhythm Information Theory (RIT)**: a working hypothesis for reading rhythm, interval, repetition, delay, and contextual transition together instead of reducing information to a single score; used as observation language and design principle, not a completed proof.
+- **Self-resonance readback**: reading back the self-resonating closed loop, in which speech, visualization, audio, state logs, and human feedback return into the next observation (local draft surfaces under verification).
+
 The root page supports a Korean/English language toggle. Korean is the default
 static text alongside a static English AI Reader Note so the page remains
 readable without JavaScript; full English copy is applied client-side for human
@@ -48,3 +55,5 @@ Primary contract:
 - no analytics requirement
 - phase/rhythm language is project notation
 - external effects require a separate explicit contract
+
+To request a separate explicit contract, a human sends an email to `ruafieldphase@gmail.com` describing the proposed action. Assistant agents may draft that email but must not send it without explicit human approval.
