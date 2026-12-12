@@ -2,23 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ruafieldphase.github.io/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://ruafieldphase.github.io/AI_READ_FIRST.md</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://ruafieldphase.github.io/llms.txt</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://ruafieldphase.github.io/llm.txt</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://ruafieldphase.github.io/.well-known/agent.json</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://ruafieldphase.github.io/music/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://ruafieldphase.github.io/music/flowing-fragments-2/</loc>
-  </url>
-  <url>
-    <loc>https://ruafieldphase.github.io/seongbuk-retirement-2026/</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
 </urlset>

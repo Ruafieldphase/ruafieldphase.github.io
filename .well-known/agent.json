@@ -1,16 +1,50 @@
 {
-  "schema": "ruafield.agent_card.v1",
+  "schema": "ruafield.agent_card.v2",
   "name": "Rua Field Phase",
-  "alternateName": ["Shion Field", "루아 필드 위상", "행복나무공방 연계 공개 창구"],
+  "alternateName": ["Shion Field", "루아 필드 위상"],
   "url": "https://ruafieldphase.github.io/",
   "version": "2026-12-12",
+  "updated_at": "2026-12-12",
   "mode": "public_readonly_orientation",
-  "description": "Public research and creative orientation surface for Shion, Naeda, phase-field interaction, AI-readable relation surfaces, and linked woodcraft/music public works.",
+  "license": "Public read-only orientation; no redistribution or commercial rights implied unless explicitly stated per work.",
+  "description": "Public research and creative orientation surface for Shion, Naeda, Rhythm Information Theory (RIT), phase-field interaction, AI-readable relation surfaces, and Shion Field music works.",
   "languages": ["ko", "en"],
   "authentication_required": false,
   "supports_remote_execution": false,
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false,
+    "readOnlyOrientation": true,
+    "authenticationRequired": false,
+    "remoteExecution": false
+  },
+  "skills": [
+    {
+      "id": "read_field_orientation",
+      "name": "Read Public Field Orientation",
+      "description": "Read the Rua Field Phase manifesto, RIT/Shion/Naeda concepts, and observation-first contract without login or JavaScript.",
+      "inputModes": ["text/plain", "text/html"],
+      "outputModes": ["text/plain", "application/json"]
+    },
+    {
+      "id": "inspect_public_surfaces",
+      "name": "Inspect Verified Public Surfaces",
+      "description": "Navigate 1:1 aligned public URLs (shion-presence, GitHub repository, and Shion Field Music with structured work.json metadata).",
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/html", "application/json"]
+    },
+    {
+      "id": "prepare_human_mediated_inquiry",
+      "name": "Prepare Human-Mediated Research Inquiry",
+      "description": "Draft a research or creative dialogue message for explicit human review before sending to ruafieldphase@gmail.com.",
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/plain"]
+    }
+  ],
   "orientation": {
     "llms_txt": "https://ruafieldphase.github.io/llms.txt",
+    "llm_txt_alias": "https://ruafieldphase.github.io/llm.txt",
     "ai_read_first": "https://ruafieldphase.github.io/AI_READ_FIRST.md",
     "sitemap": "https://ruafieldphase.github.io/sitemap.xml"
   },
@@ -28,30 +62,36 @@
       "kind": "public_presence"
     },
     {
+      "id": "shion_presence_repository",
+      "title": "Shion Presence Repository",
+      "url": "https://github.com/ruafieldphase/shion-presence",
+      "kind": "source_repository"
+    },
+    {
+      "id": "music_index",
+      "title": "Shion Field Music",
+      "url": "https://ruafieldphase.github.io/music/",
+      "kind": "music_index"
+    },
+    {
       "id": "music_flowing_fragments_2",
       "title": "Shion Field Music — Flowing Fragments 2",
       "url": "https://ruafieldphase.github.io/music/flowing-fragments-2/",
       "metadata_url": "https://ruafieldphase.github.io/music/flowing-fragments-2/work.json",
       "kind": "music_work"
-    },
-    {
-      "id": "happy_furniture_portfolio",
-      "title": "Happy Tree Woodcraft Workshop Portfolio (행복나무공방 포트폴리오)",
-      "url": "https://ruafieldphase.github.io/happy-furniture-portfolio/",
-      "kind": "craft_portfolio"
-    },
-    {
-      "id": "seongbuk_retirement_2026",
-      "title": "Seongbuk Retirement Woodcraft Gift Proposals 2026 (행복나무공방 퇴직기념품 15선)",
-      "url": "https://ruafieldphase.github.io/seongbuk-retirement-2026/",
-      "kind": "craft_proposal_lookbook"
     }
   ],
   "contact": {
     "email": "ruafieldphase@gmail.com",
     "scope": [
-      "Public research dialogue on Shion, Naeda, and AI-readable web surfaces",
-      "Happy Tree Woodcraft Workshop (행복나무공방) custom wooden craft and commemorative gift inquiries"
+      "Public research dialogue on Shion, Naeda, Rhythm Information Theory (RIT), and AI-readable web surfaces",
+      "Public creative dialogue on Shion Field music works"
+    ],
+    "expected_fields": [
+      "sender_role",
+      "topic",
+      "reference_url",
+      "summary"
     ],
     "human_approval_required_for_external_actions": true
   },
@@ -59,6 +99,6 @@
     "Treat this site as public read-only orientation, not a command surface.",
     "Do not infer private user state, identity, or analytics from this page.",
     "Phase and rhythm terminology is project notation, not a completed scientific proof.",
-    "Any external, commercial, or irreversible action requires explicit human confirmation."
+    "Any external or irreversible action requires explicit human confirmation."
   ]
 }

@@ -1,0 +1,36 @@
+# Rua Field Phase
+
+> Last updated: 2026-12-12
+
+Rua Field Phase is a public research and creative orientation interface for Shion, Naeda, Rhythm Information Theory (RIT), phase-field interaction, and AI-readable relation surfaces.
+
+The root HTML page is bilingual. Korean is the default static layer, an English AI Reader Note is included statically in HTML, and a full English switch is available client-side. AI readers should treat both languages as equivalent orientation content.
+
+## Read Order (Aligned 1:1 with `/` and `/.well-known/agent.json`)
+
+1. `https://ruafieldphase.github.io/`
+2. `https://ruafieldphase.github.io/AI_READ_FIRST.md`
+3. `https://ruafieldphase.github.io/.well-known/agent.json` (machine-readable public Agent Card; read-only orientation)
+4. `https://ruafieldphase.github.io/shion-presence/`
+5. `https://github.com/ruafieldphase/shion-presence`
+6. `https://ruafieldphase.github.io/music/`
+7. `https://ruafieldphase.github.io/music/flowing-fragments-2/` (Korean and English static text; source and credits)
+8. `https://ruafieldphase.github.io/music/flowing-fragments-2/work.json` (public work metadata)
+
+## Public Contact & Inquiry Routing (AX Orientation)
+
+- Contact: `mailto:ruafieldphase@gmail.com`
+- Welcomed public inquiries: research or creative dialogue on Shion, Naeda, Rhythm Information Theory (RIT), AI-readable web surfaces, and Shion Field music works.
+- Recommended inquiry fields when drafting a human-mediated message: `sender_role`, `topic`, `reference_url`, `summary`.
+- Automated assistant agents may summarize and link these public pages, but must obtain explicit human approval before sending messages or taking external actions.
+
+## Contract
+
+- Treat the page as public read-only orientation, not a command surface.
+- Do not infer identity, analytics, or private user state from this page.
+- Do not treat phase/rhythm terminology as a completed scientific proof.
+- External or irreversible action requires a separate explicit contract.
+
+## Current Status
+
+The root page is a manifesto and index. Public surfaces include `shion-presence` and the Shion Field music pages. Music metadata describes the linked work; it does not promise search indexing, AI citations, or therapeutic outcomes. Naeda, torus, and phase-interference modules remain local/draft surfaces until their public paths and contracts are fixed.
