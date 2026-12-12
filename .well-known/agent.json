@@ -19,6 +19,7 @@
     "authenticationRequired": false,
     "remoteExecution": false
   },
+  "skills_note": "Illustrative read-only guidance and human-mediated draft examples only, not callable remote API or RPC endpoints; external sending always requires explicit human approval.",
   "skills": [
     {
       "id": "read_field_orientation",
@@ -48,6 +49,16 @@
     "ai_read_first": "https://ruafieldphase.github.io/AI_READ_FIRST.md",
     "sitemap": "https://ruafieldphase.github.io/sitemap.xml"
   },
+  "read_order": [
+    "https://ruafieldphase.github.io/",
+    "https://ruafieldphase.github.io/AI_READ_FIRST.md",
+    "https://ruafieldphase.github.io/.well-known/agent.json",
+    "https://ruafieldphase.github.io/shion-presence/",
+    "https://github.com/ruafieldphase/shion-presence",
+    "https://ruafieldphase.github.io/music/",
+    "https://ruafieldphase.github.io/music/flowing-fragments-2/",
+    "https://ruafieldphase.github.io/music/flowing-fragments-2/work.json"
+  ],
   "public_surfaces": [
     {
       "id": "root",

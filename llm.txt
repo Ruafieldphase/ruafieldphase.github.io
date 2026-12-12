@@ -6,7 +6,7 @@ Rua Field Phase is a public research and creative orientation interface for Shio
 
 The root HTML page is bilingual. Korean is the default static layer, an English AI Reader Note is included statically in HTML, and a full English switch is available client-side. AI readers should treat both languages as equivalent orientation content.
 
-## Read Order (Aligned 1:1 with `/` and `/.well-known/agent.json`)
+## Read Order (`read_order`, separate from `public_surfaces` in `/.well-known/agent.json`)
 
 1. `https://ruafieldphase.github.io/`
 2. `https://ruafieldphase.github.io/AI_READ_FIRST.md`

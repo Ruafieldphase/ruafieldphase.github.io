@@ -631,7 +631,7 @@
         <!-- Public Surfaces Section -->
         <section id="surfaces" class="card">
             <h2>Public Surfaces</h2>
-            <p>현재 공개 또는 배포 준비 중인 표면입니다. 존재가 확인된 공개 URL과 로컬 초안 모듈을 구분하며, <code>llms.txt</code> 및 <code>.well-known/agent.json</code>과 1:1로 일치합니다.</p>
+            <p>현재 공개 또는 배포 준비 중인 표면입니다. 존재가 확인된 공개 URL(<code>public_surfaces</code>)과 로컬 초안 모듈을 구분하며, <code>llms.txt</code>의 읽기 순서(<code>read_order</code>) 및 <code>.well-known/agent.json</code>의 공개 목록과 역할을 나누어 연결합니다.</p>
             
             <ul class="software-list">
                 <li class="software-item">
@@ -740,7 +740,7 @@
                 shionP1: '<strong>Shion</strong>은 관찰, 기억, 리듬, 응답 사이의 관계를 실험하는 에이전트 장입니다. <strong>Naeda</strong>는 그 장을 시각화하고 자가공명 피드백을 읽기 위한 연못형 인터페이스입니다.',
                 shionP2: '이 프로젝트는 AI를 점수화하거나 탐지하지 않습니다. 대신 현재 문맥, 저항, 잔류 신호, 관찰 가능성을 기준으로 다음 행동을 보류하거나 좁게 실행합니다. 공개 표면의 기본 자세는 <strong>ACTION_OBSERVE</strong>이며, 외부 효과가 있는 실행은 별도의 명확한 계약을 요구합니다.',
                 surfacesTitle: 'Public Surfaces',
-                surfacesIntro: '현재 공개 또는 배포 준비 중인 표면입니다. 존재가 확인된 공개 URL과 로컬 초안 모듈을 구분하며, <code>llms.txt</code> 및 <code>.well-known/agent.json</code>과 1:1로 일치합니다.',
+                surfacesIntro: '현재 공개 또는 배포 준비 중인 표면입니다. 존재가 확인된 공개 URL(<code>public_surfaces</code>)과 로컬 초안 모듈을 구분하며, <code>llms.txt</code>의 읽기 순서(<code>read_order</code>) 및 <code>.well-known/agent.json</code>의 공개 목록과 역할을 나누어 연결합니다.',
                 surface1: 'AI 리더와 인간 관찰자가 함께 읽을 수 있는 공개 presence layer',
                 surface2: '정적 HTML, AI_READ_FIRST, llms.txt, robots.txt, sitemap으로 구성된 공개 저장소',
                 surface3: '음악, 작품 기록, 크레딧 및 구조화 메타데이터 (<code>Flowing Fragments 2</code> &amp; <code>work.json</code>)',
@@ -784,7 +784,7 @@
                 shionP1: '<strong>Shion</strong> is an agent field for experimenting with the relation between observation, memory, rhythm, and response. <strong>Naeda</strong> is a pond-like interface for visualizing that field and reading self-resonance feedback.',
                 shionP2: 'This project does not score or detect AI. It delays or narrows action according to current context, resistance, residue, and observability. The default posture of the public surface is <strong>ACTION_OBSERVE</strong>; actions with external effects require a separate explicit contract.',
                 surfacesTitle: 'Public Surfaces',
-                surfacesIntro: 'Verified public URLs and local draft modules are intentionally separated, and aligned 1:1 with <code>llms.txt</code> and <code>.well-known/agent.json</code>.',
+                surfacesIntro: 'Verified public URLs (<code>public_surfaces</code>) and local draft modules are intentionally separated and cross-referenced with <code>read_order</code> in <code>llms.txt</code> and <code>.well-known/agent.json</code>.',
                 surface1: 'A public presence layer readable by both AI readers and human observers.',
                 surface2: 'A public repository containing static HTML, AI_READ_FIRST, llms.txt, robots.txt, and sitemap.',
                 surface3: 'Music, work notes, credits, and structured metadata (<code>Flowing Fragments 2</code> &amp; <code>work.json</code>).',

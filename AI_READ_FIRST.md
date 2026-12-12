@@ -22,7 +22,7 @@ Do not read this page as:
 - authorization to execute irreversible actions
 - identity detection or analytics infrastructure
 
-Current public surfaces (aligned 1:1 with `/` and `/.well-known/agent.json`):
+Current public surfaces & orientation endpoints (see `read_order` vs `public_surfaces` in `/.well-known/agent.json`):
 
 - `https://ruafieldphase.github.io/`
 - `https://ruafieldphase.github.io/.well-known/agent.json`
