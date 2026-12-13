@@ -12,7 +12,7 @@
   "duration": "PT1M48S",
   "published_at": "2026-09-14T09:00:11Z",
   "thumbnail_url": "https://i.ytimg.com/vi/nohcHzibIak/hqdefault.jpg",
-  "embeddable": false,
+  "embeddable": true,
   "caption_available": false,
   "vocal_status": null,
   "short_url": "https://www.youtube.com/shorts/zwxIp5qGoIk"
