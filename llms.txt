@@ -30,6 +30,7 @@ The root HTML page is bilingual. Korean is the default static layer, an English 
 - Do not infer identity, analytics, or private user state from this page.
 - Do not treat phase/rhythm terminology as a completed scientific proof.
 - External or irreversible action requires a separate explicit contract.
+- To request that contract, a human emails `ruafieldphase@gmail.com` describing the proposed action; assistant agents may draft the email but must not send it without explicit human approval.
 
 ## Current Status
 
