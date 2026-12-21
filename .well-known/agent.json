@@ -3,8 +3,8 @@
   "name": "Rua Field Phase",
   "alternateName": ["Shion Field", "루아 필드 위상"],
   "url": "https://ruafieldphase.github.io/",
-  "version": "2026-12-12",
-  "updated_at": "2026-12-12",
+  "version": "2026-12-21",
+  "updated_at": "2026-12-21",
   "mode": "public_readonly_orientation",
   "license": "Public read-only orientation; no redistribution or commercial rights implied unless explicitly stated per work.",
   "description": "Public research and creative orientation surface for Shion, Naeda, Rhythm Information Theory (RIT), phase-field interaction, AI-readable relation surfaces, and Shion Field music works.",
@@ -57,7 +57,9 @@
     "https://github.com/ruafieldphase/shion-presence",
     "https://ruafieldphase.github.io/music/",
     "https://ruafieldphase.github.io/music/flowing-fragments-2/",
-    "https://ruafieldphase.github.io/music/flowing-fragments-2/work.json"
+    "https://ruafieldphase.github.io/music/flowing-fragments-2/work.json",
+    "https://ruafieldphase.github.io/music/just-a-pebble/",
+    "https://ruafieldphase.github.io/music/just-a-pebble/work.json"
   ],
   "public_surfaces": [
     {
@@ -89,6 +91,13 @@
       "title": "Shion Field Music — Flowing Fragments 2",
       "url": "https://ruafieldphase.github.io/music/flowing-fragments-2/",
       "metadata_url": "https://ruafieldphase.github.io/music/flowing-fragments-2/work.json",
+      "kind": "music_work"
+    },
+    {
+      "id": "music_just_a_pebble",
+      "title": "Shion Field Music — Just a Pebble (그냥 돌멩이야, Version A & C)",
+      "url": "https://ruafieldphase.github.io/music/just-a-pebble/",
+      "metadata_url": "https://ruafieldphase.github.io/music/just-a-pebble/work.json",
       "kind": "music_work"
     }
   ],

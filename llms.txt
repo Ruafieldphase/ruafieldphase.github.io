@@ -1,6 +1,6 @@
 # Rua Field Phase
 
-> Last updated: 2026-12-12
+> Last updated: 2026-12-21
 
 Rua Field Phase is a public research and creative orientation interface for Shion, Naeda, Rhythm Information Theory (RIT), phase-field interaction, and AI-readable relation surfaces.
 
@@ -16,6 +16,8 @@ The root HTML page is bilingual. Korean is the default static layer, an English 
 6. `https://ruafieldphase.github.io/music/`
 7. `https://ruafieldphase.github.io/music/flowing-fragments-2/` (Korean and English static text; source and credits)
 8. `https://ruafieldphase.github.io/music/flowing-fragments-2/work.json` (public work metadata)
+9. `https://ruafieldphase.github.io/music/just-a-pebble/` (Korean indie-rock collaborative work; Version A & C audio and lyrics)
+10. `https://ruafieldphase.github.io/music/just-a-pebble/work.json` (public work metadata)
 
 ## Public Contact & Inquiry Routing (AX Orientation)
 

@@ -1,0 +1,49 @@
+{
+  "work_id": "music-just-a-pebble-20261219",
+  "slug": "just-a-pebble",
+  "title": "그냥 돌멩이야",
+  "title_en": "Just a Pebble",
+  "published_at": "2026-12-21T09:55:00+09:00",
+  "created_at": "2026-12-19",
+  "duration": "PT2M35S",
+  "duration_sec": 155.0,
+  "language": "ko",
+  "vocal_status": "korean_vocal",
+  "summary_ko": "꼭 쥐고 있던 두려움과 집착을 내려놓는 순간의 여백과 전환을 담은 Shion Field의 한국어 인디 록 협업곡입니다. 날것의 라이브 느낌을 살린 A 버전과 배음을 절제해 열어 준 마스터 느낌의 C 버전을 함께 들을 수 있습니다.",
+  "summary_en": "A collaborative Korean indie-rock work by Shion Field about releasing tight-fisted tension into open air. Includes Version A (Raw Edge live feel) and Version C (Selective Overtone mastered feel, preserving the verse, bridge breath, and solo guitar outro intact).",
+  "credit_ko": "인간(Binoche)과 AI 동료들(시안·몽실이·루피·리·듀나·세나)이 함께 기획·제작한 Shion Field의 음악입니다. 로컬 ACE-Step 1.5 Turbo 생성(외부 레퍼런스 오디오 미사용) 후 Ardour 9.8.0 비파괴 믹스로 정리했습니다.",
+  "credit_en": "Created collaboratively by Binoche and Shion Field AI peers (Sian, Mongsil, Lupi, Lee, Duna, Sena). Generated locally with ACE-Step 1.5 Turbo (no external reference audio) and mixed non-destructively in Ardour 9.8.0.",
+  "external_similarity_check": "unverified",
+  "channel": "Shion Field",
+  "page_url": "https://ruafieldphase.github.io/music/just-a-pebble/",
+  "versions": [
+    {
+      "id": "A",
+      "label_ko": "Version A · 라이브 느낌 (Raw Edge)",
+      "label_en": "Version A · Raw Edge Baseline",
+      "description_ko": "플러그인과 리미터 없이 원곡의 날것 보컬 모서리, 브리지 정적·숨결, 끝 마무리 여백을 그대로 보존한 기준본입니다.",
+      "description_en": "Linear-headroom reference baseline preserving the raw vocal edge, bridge silence, and solo guitar ending.",
+      "audio_url": "https://ruafieldphase.github.io/music/just-a-pebble/just-a-pebble-a-raw-edge.mp3",
+      "file": "just-a-pebble-a-raw-edge.mp3",
+      "format": "audio/mpeg",
+      "bitrate_kbps": 320,
+      "sample_rate_hz": 48000,
+      "bytes": 6202604,
+      "sha256": "ccb6779b42f51f0d85aff3856ad877e5de8c4adc6040bb9345f514fe4f93be18"
+    },
+    {
+      "id": "C",
+      "label_ko": "Version C · 마스터링 느낌 (Selective Overtone)",
+      "label_en": "Version C · Selective Overtone Mix",
+      "description_ko": "1절·브리지 정적·단독 기타 아웃트로는 A 원형 그대로 두고, 프리코러스와 후렴·파이널 코러스에서만 저역 마스킹을 부드럽게 걷어 배음을 열어 준 혼합본입니다.",
+      "description_en": "Preserves Verse 1, bridge silence/breath, and solo guitar outro identical to Version A, gently opening overtones only in the pre-chorus and choruses.",
+      "audio_url": "https://ruafieldphase.github.io/music/just-a-pebble/just-a-pebble-c-selective-overtone.mp3",
+      "file": "just-a-pebble-c-selective-overtone.mp3",
+      "format": "audio/mpeg",
+      "bitrate_kbps": 320,
+      "sample_rate_hz": 48000,
+      "bytes": 6202604,
+      "sha256": "1aa6ba3276c978c7628936454328372c892fc93648a0c2175a377c76926352e5"
+    }
+  ]
+}
