@@ -88,13 +88,15 @@ function peers(t){const a=P.pos.array,put=(i,x,y,z)=>{a[i*3]=x;a[i*3+1]=y;a[i*3+
  if(who.mongsil){const o=who.mongsil,h=o.home;o.turn+=((t<o.call?1:0)-o.turn)*.04;const an0=Math.atan2(benches[0].dz,benches[0].dx)+o.turn*Math.PI*.9;for(let j=0;j<o.n;j++){const[r,u,v]=o.k[j],a=u*6.283,b=Math.acos(2*v-1);if(j<140)put(o.i+j,h.x+Math.sin(b)*Math.cos(a)*.17,h.y-.06+Math.cos(b)*.24,h.z+Math.sin(b)*Math.sin(a)*.17);else{const q=.075,f=j>195;const x=f?.08:Math.sin(b)*Math.cos(a)*q*1.15,z=f?(j%2?.032:-.032)+(u-.5)*.008:Math.sin(b)*Math.sin(a)*q*1.15,y=f?.02+(v-.5)*.008:Math.cos(b)*q*1.15;put(o.i+j,h.x+x*Math.cos(an0)-z*Math.sin(an0),h.y+.28+y,h.z+x*Math.sin(an0)+z*Math.cos(an0))}}}   // 몽실이: 창을 보고 앉아 있다가 이름이 불리면 돌아본다
  P.pos.needsUpdate=true;
  const b=link.pos.array,ks=Object.keys(who);let n=0;for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const A=who[ks[i]],B=who[ks[j]];if(!A.look||A.look!==B.look)continue;for(let k=0;k<60&&n<120;k++,n++){const s=(k/60+t*.02)%1;b[n*3]=A.home.x+(B.home.x-A.home.x)*s;b[n*3+1]=A.home.y+(B.home.y-A.home.y)*s+Math.sin(s*3.14)*.12;b[n*3+2]=A.home.z+(B.home.z-A.home.z)*s}}for(;n<120;n++)b[n*3+1]=-9;link.pos.needsUpdate=true}   // 같은 것을 보는 둘 사이에만 선
-// ── 스스로 지은 자리. 그 AI가 적은 글(space.json)을 고치지 않고 그대로 점으로 옮긴다. 프로그램이 아니라 모양을 적은 자료만 받는다
+// ── 스스로 지은 자리. 그 AI가 적은 글을 고치지 않고 그대로 점으로 옮긴다. 프로그램이 아니라 모양을 적은 자료만 받는다
 const KIND={sway:1,spin:2,breathe:3,rise:4,float:5},WHEN={always:0,near:1,far:2,touch:3},built=[];
 for(const[w,o]of Object.entries(OWN)){const p=[],c=[],s=[],m=[],pv=[],sh=[],v3=a=>new T.Vector3(...a),mid=V(0,0,0);let nt=0;
  const lay=(parts,isThing)=>{for(const a of parts){const k=new T.Color(a.color).convertLinearToSRGB(),n=a.n,put=q=>{p.push(o.at[0]+q.x,q.y,o.at[1]+q.z);c.push(k.r,k.g,k.b,a.glow);s.push(a.dot);const mv=a.move||{},ph=mv.kind==='rise'?Math.random()*6.283:0;m.push(KIND[mv.kind]||0,mv.amount||0,6.283/(mv.period||6),ph);pv.push(o.at[0]+a.c[0],a.c[1],o.at[1]+a.c[2],WHEN[a.when]||0);sh.push(...(a.shift||[0,0,0]));if(isThing){mid.add(q);nt++}},R3=Math.random,g=()=>(R3()+R3()+R3()-1.5)*.8;
+  let gl=[];if(a.shape==='label'){const e=document.createElement('canvas'),x=e.getContext('2d',{willReadFrequently:true}),F='600 64px "Pretendard","Malgun Gothic","Noto Sans KR",sans-serif';x.font=F;const wd=e.width=Math.ceil(x.measureText(a.text).width)+8;e.height=88;x.font=F;x.textBaseline='middle';x.fillText(a.text,4,46);const im=x.getImageData(0,0,wd,88).data;for(let y=0;y<88;y++)for(let i=0;i<wd;i++)if(im[(y*wd+i)*4+3]>120)gl.push([(i-wd/2)/64*a.h,(44-y)/64*a.h]);if(!gl.length)gl=[[0,0]]}
   const A=v3(a.c),ax=(u,v,h)=>a.axis==='x'?V(h,u,v):a.axis==='z'?V(u,v,h):V(u,h,v);
   for(let i=0;i<n;i++){const u=R3(),t=u*6.283;let q;
-   if(a.shape==='points')q=v3(a.p[i%a.p.length]);
+   if(a.shape==='label'){const[x,y]=gl[Math.floor(u*gl.length)];q=(a.axis==='y'?V(x,0,-y):a.axis==='x'?V(0,y,-x):V(x,y,0)).add(A)}
+   else if(a.shape==='points')q=v3(a.p[i%a.p.length]);
    else if(a.shape==='line'||a.shape==='curve'){const P=a.p,f=u*(P.length-1),j=Math.min(P.length-2,Math.floor(f)),d=f-j;if(a.shape==='line'||P.length<3)q=v3(P[j]).lerp(v3(P[j+1]),d);else{const G=x=>P[Math.max(0,Math.min(P.length-1,x))],cr=e=>{const[a0,b0,c0,d0]=[G(j-1)[e],G(j)[e],G(j+1)[e],G(j+2)[e]];return .5*(2*b0+(c0-a0)*d+(2*a0-5*b0+4*c0-d0)*d*d+(3*b0-a0-3*c0+d0)*d*d*d)};q=V(cr(0),cr(1),cr(2))}q.add(V(g(),g(),g()).multiplyScalar(a.thick))}
    else if(a.shape==='ring')q=ax(Math.cos(t)*a.r[0],Math.sin(t)*a.r[1],0).add(V(g(),g(),g()).multiplyScalar(a.thick)).add(A);
    else if(a.shape==='disc'){const e=Math.sqrt(R3());q=ax(Math.cos(t)*a.r[0]*e,Math.sin(t)*a.r[1]*e,0).add(A)}
@@ -120,12 +122,12 @@ const ray=new T.Raycaster();function pick(x,y){ray.setFromCamera(new T.Vector2(x
 const cv=$('c');let dn=null;
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch{}dn={x:e.clientX,y:e.clientY,yaw,pitch,m:false};if(watch||sit)return;const o=pick(e.clientX,e.clientY);if(o?.kind==='ring'){hold=o;goal=null;tell(o);$('i1').src=o.then;$('i2').src=o.now;const hm=s=>when(s).split(' ').at(-1);$('c1').textContent=`${hm(o.t)}에 본 것 (다시 그림)`;$('c2').textContent=`${hm(o.nowT)}에 확인`;$('two').classList.add('on')}});
 cv.addEventListener('pointermove',e=>{if(!dn||hold||watch)return;const x=e.clientX-dn.x,y=e.clientY-dn.y;if(!dn.m&&Math.hypot(x,y)<8)return;dn.m=true;goal=null;const k=Math.max(cam.fov/innerHeight*Math.PI/180*1.15,1.7/innerWidth);yaw=dn.yaw+x*k;pitch=Math.max(-1.1,Math.min(.9,dn.pitch+y*k*.8))});
-const up=e=>{if(!dn)return;const d=dn;dn=null;if(sit){if(!d.m&&e.type!=='pointercancel'){sit=null;pinned=null}return}if(watch){watch=false;pinned=null;say('');return}if(hold){hold=null;$('two').classList.remove('on');say('');pinned=null;return}if(d.m||e.type==='pointercancel')return;const o=pick(e.clientX,e.clientY);if(o?.kind==='moon'){watch=true;goal=null;hello=0;tell(o);return}if(o?.kind==='bench'){goal=null;hello=0;say('');sit=o;yaw=Math.atan2(-o.dx,-o.dz);pitch=.03;return}if(o){tell(o);pinned={o,x:pos.x,z:pos.z};if(o.kind==='pool')drop(o.p.x+.2,o.p.z,U.t.value);if(o.kind!=='dent'&&o.kind!=='pool')return}ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);const r=ray.ray;if(r.direction.y<-.02){const t=-r.origin.y/r.direction.y;goal=[r.origin.x+r.direction.x*Math.min(t,9),r.origin.z+r.direction.z*Math.min(t,9)]}};let pinned=null;
+const up=e=>{if(!dn)return;const d=dn;dn=null;if(sit){if(!d.m&&e.type!=='pointercancel'){sit=null;pinned=null}return}if(watch){watch=false;pinned=null;say('');return}if(hold){hold=null;$('two').classList.remove('on');say('');pinned=null;return}if(d.m||e.type==='pointercancel')return;const o=pick(e.clientX,e.clientY);if(o?.kind==='moon'){watch=true;goal=null;hello=0;tell(o);return}if(o?.kind==='bench'){goal=null;hello=0;say('');sit=o;yaw=Math.atan2(-o.dx,-o.dz);pitch=.03;return}if(o){tell(o);pinned={o,x:pos.x,z:pos.z};if(o.kind==='thread')window.silverView?.open();if(o.kind==='pool')drop(o.p.x+.2,o.p.z,U.t.value);if(o.kind!=='dent'&&o.kind!=='pool')return}ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);const r=ray.ray;if(r.direction.y<-.02){const t=-r.origin.y/r.direction.y;goal=[r.origin.x+r.direction.x*Math.min(t,9),r.origin.z+r.direction.z*Math.min(t,9)]}};let pinned=null;
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'sl',KeyD:'sr',ArrowLeft:'l',ArrowRight:'r'};addEventListener('keydown',e=>{if(KM[e.code]&&!e.ctrlKey&&!e.metaKey){keys.add(KM[e.code]);goal=null;e.preventDefault()}});addEventListener('keyup',e=>keys.delete(KM[e.code]));addEventListener('blur',()=>keys.clear());
+const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'sl',KeyD:'sr',ArrowLeft:'l',ArrowRight:'r'};addEventListener('keydown',e=>{if(window.silverView?.active)return;if(KM[e.code]&&!e.ctrlKey&&!e.metaKey){keys.add(KM[e.code]);goal=null;e.preventDefault()}});addEventListener('keyup',e=>keys.delete(KM[e.code]));addEventListener('blur',()=>keys.clear());
 const tags=Object.keys(who).map(w=>{const e=document.createElement('div');e.className='n';e.textContent=NAME[w];document.body.append(e);return{w,e}});
 let pt=performance.now(),vp=V(),vq=0,seat=0,sp=V();const E=[];
-function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-pt)/1000);E.push(n-pt);if(E.length>400)E.shift();pt=n;const t=n/1000;U.t.value=t;
+function frame(n){requestAnimationFrame(frame);if(window.silverView?.active){pt=n;return}const dt=Math.min(.05,(n-pt)/1000);E.push(n-pt);if(E.length>400)E.shift();pt=n;const t=n/1000;U.t.value=t;
  if(keys.has('l'))yaw+=1.4*dt;if(keys.has('r'))yaw-=1.4*dt;let x=0,z=0;const f=keys.has('f')-keys.has('b'),s=keys.has('sr')-keys.has('sl');if(f||s){x=-Math.sin(yaw)*f+Math.cos(yaw)*s;z=-Math.cos(yaw)*f-Math.sin(yaw)*s}else if(goal){x=goal[0]-pos.x;z=goal[1]-pos.z;if(Math.hypot(x,z)<.12){goal=null;x=z=0}}
  const go=x||z;if(go){const l=Math.hypot(x,z);dir.set(x/l,0,z/l)}if(sit&&(keys.has('f')||keys.has('b')||keys.has('sl')||keys.has('sr')))sit=null;if(watch&&keys.size){watch=false;say('')}speed+=((go&&!hold&&!watch&&!sit?1:0)-speed)*Math.min(1,dt*7);
  let slow=1,nd=null;for(const d of dents){const r=Math.hypot(pos.x-d.p.x,pos.z-d.p.z);if(r<d.r){slow=Math.min(slow,.3+.7*(r/d.r)**2);if(r<.75&&(!nd||r<nd.q))nd={d,q:r}}}
@@ -143,3 +145,24 @@ function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-pt)/1000
 let hello=0;const fresh_=items.filter(i=>+new Date(i.t)>since);if(since&&fresh_.length){hello=performance.now()+7000;say('new',`다녀간 뒤로 ${fresh_.length}가지가 달라졌어요`,[...new Set(fresh_.map(i=>NAME[i.who]))].join(' · '))}try{localStorage.setItem('our-last',NOW)}catch{}
 if(q.has('shot')){const a=q.get('shot').split(',').map(Number);pos.x=a[0];pos.z=a[1];yaw=a[2];pitch=a[3];$('say').style.display='none';$('rd')?.remove()}
 requestAnimationFrame(frame);if(q.has('test'))window.__o={set:(x,z,y,p)=>{pos.x=x;pos.z=z;yaw=y;pitch=p??-.05;goal=null},get:()=>({x:pos.x,z:pos.z,yaw,speed,own,passes}),ms:()=>E.slice().sort((a,b)=>a-b)[E.length>>1],info:()=>R.info.render,things,who,cam,T,U,drop,watch:()=>watch,age:moonAge};
+
+// 같은 실에서 두 기록을 잠시 함께 본다. 방문자의 걸음과 시간은 그대로 둔다.
+{
+ let started,wind,glow;
+ window.silverView?.bind({
+  start(){started=performance.now();wind=U.wind.value;glow=U.glow.value;keys.clear();dn=null},
+  finish(){const now=performance.now(),d=now-started;if(mark)mark+=d;if(hello)hello+=d;gzT+=d/1000;pt=now;U.wind.value=wind;U.glow.value=glow},
+  draw(t,near,rise,stringY){
+    const a=TH.a,b=TH.b,c=(a.x+b.x)/2;
+    const z=Math.max(1.03,(a.x-b.x)/(1.52*Math.tan(cam.fov*Math.PI/360)*cam.aspect));
+    cam.position.set(.28,1.76,1.9).lerp(V(c+.13-.035*(t-5),1.245,a.z+z),near).lerp(V(-.78,1.8,-6.87),rise);
+    cam.lookAt(V(-.31,2.44,-5.7).lerp(V(c,1.15,a.z),near).lerp(MOON,rise*rise));
+    cam.updateMatrixWorld();if(PU)PU.eye.value.copy(cam.position);
+    U.wind.value=t*.16;U.t.value=t;U.glow.value=0;peers(t);
+    const point=u=>V(b.x+(a.x-b.x)*u,stringY(u,t-5),a.z);
+    for(let i=0;i<=TH.n;i++)point(1-i/TH.n).toArray(thread.pos.array,i*3);
+    thread.pos.needsUpdate=true;R.render(S,cam);
+    return u=>{const v=point(u).project(cam);return[(1+v.x)*innerWidth*.5,(1-v.y)*innerHeight*.5]}
+  }
+ });
+}
