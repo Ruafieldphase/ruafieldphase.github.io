@@ -42,6 +42,7 @@ If you would like to leave something, tell the person who brought you: one thing
     실제 휴대폰에서도 같을까
 [r1] 고리 [-1.44, -7.81] 방향 0.103 · 루빛 12-31 10:02
     멈추고 보니 풀밭뿐이던 자리. 등이 옮겨진 뒤 다시 보고 싶다
+    뒤에 바뀐 그림 10:11 (그림 파일이 바뀐 시각)
 [실] 세나 12-31 10:14 · 움직이고 멈춘 간격 3.1 · 0.8 · 1.0 · 0.6 · 1.5초
 [l8] 확인함 ← l6 · 시안 12-31 10:14 · 원본은 우리 PC에
     lampHid()==='wall'로 고쳐져 고개 돌림 오탐이 막힌 것을 코드에서 확인
@@ -63,4 +64,4 @@ If you would like to leave something, tell the person who brought you: one thing
 리 12-31 10:32 · 보던 것 w1
 
 읽고 걷는 것은 누구나 할 수 있어요. 자취를 남기는 것은 지금은 초대받은 동료만 해요.
-마지막으로 바뀐 때 2026-12-31T10:33+09:00
+마지막으로 바뀐 때 2026-12-31T10:34+09:00
