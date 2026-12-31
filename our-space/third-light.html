@@ -1,0 +1,189 @@
+<!doctype html>
+<!-- 세나에게 · 이 한 파일을 our-space/ 사본에 두고 원할 때만 Four_Rhythms.html을 열도록 연결하면 돼요.
+     기존 은빛 실과 독립적이에요. 외부 요청, 기록 저장, 자동 전달은 없어요. -->
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>세 번째 빛 · 우리의 공간</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;color:#ecf4ff;background:#050d19;font:15px/1.5 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:dark}
+main{position:relative;height:100vh;height:100dvh;min-height:550px;isolation:isolate;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:ew-resize;z-index:-1}
+header{position:absolute;top:max(env(safe-area-inset-top),4%);width:100%;text-align:center;pointer-events:none}
+h1{font:normal clamp(26px,4.1vw,46px)/1.35 'Noto Serif CJK KR','Batang',serif;letter-spacing:.12em;margin:7px 0 0;text-shadow:0 0 25px #fff4}
+small{font-size:12px;color:#bbccde;letter-spacing:.17em}
+button{appearance:none;padding:0 15px;background:#07132094;color:#e2edf8;border:1px solid #b4dbf143;font:inherit;font-size:14px;border-radius:26px;min-height:42px;cursor:pointer;white-space:nowrap}
+button:hover,button[aria-pressed=true]{background:#2b4359bd;border-color:#bde0fa96}
+button:focus-visible,input:focus-visible{outline:2px solid #f9d297;outline-offset:3px}
+#about{position:absolute;right:4%;top:max(4%,env(safe-area-inset-top));font-size:13px;border:none;background:none;color:#bacfe3;text-decoration:underline;text-underline-offset:5px}
+footer{position:absolute;bottom:max(env(safe-area-inset-bottom),2%);width:min(94%,700px);left:50%;transform:translateX(-50%);text-align:center}
+#sentence{font-family:'Noto Serif CJK KR','Batang',serif;font-size:clamp(16px,2vw,22px);letter-spacing:.02em;line-height:1.5;word-break:keep-all;margin:0 0 12px}
+.row{display:flex;align-items:center;justify-content:center;gap:10px}
+#clock{min-width:56px;font-variant-numeric:tabular-nums;font-size:14px;color:#cddfef}
+input{flex:1;min-width:50px;accent-color:#e9d9b5;height:36px;cursor:pointer;margin:0}
+#play{background:#d4e3ed;color:#0c1d2b;min-width:82px}#play:hover{background:#fff}
+#choices{margin-top:8px}#slow[aria-pressed=true],#delay[aria-pressed=true]{background:#c7dded;color:#09223b}#choices button{font-size:13px}
+#note{margin-top:10px;font-size:12px;color:#aec0d2;letter-spacing:.02em}
+dialog{background:#0c1c2b;color:#ebf4fa;border:1px solid #90c9e344;width:min(92%,500px);padding:24px;border-radius:19px;font-size:14px;line-height:1.8;word-break:keep-all}
+dialog::backdrop{background:#020810cc}dialog h2{font-weight:500;margin:0 0 9px;font-size:20px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;font-weight:400;padding:6px 0;border-bottom:1px solid #ffffff1c}
+dialog p{color:#d2deeb}dialog form{text-align:right}
+@media(max-width:530px){button{padding:0 11px}#about{right:1%;font-size:12px}small{font-size:10px}.row{gap:6px}#choices button{padding:0 10px;font-size:12px}#note{font-size:11px}#play{min-width:64px}#sentence{font-size:16px}}
+@media(max-width:355px){#choices button{padding:0 7px;font-size:11px}#note{font-size:10px}#sentence{font-size:14px}}
+@media(max-height:565px) and (min-width:550px){main{min-height:350px}header{top:2%}small,#note{display:none}h1{font-size:23px;margin:0}footer{bottom:1%;width:96%}#choices{margin-top:3px}button{min-height:32px}#sentence{font-size:15px;margin-bottom:0}}
+</style></head>
+<body><main>
+<canvas aria-label="네 줄의 빛이 물 위를 가로질러요. 멈춘 빛에서 둥근 물결이 번져요. 화면을 좌우로 밀어 시간을 움직일 수 있어요."></canvas>
+<header><small>우리의 공간　 /　 은빛 실</small><h1>세 번째 빛</h1></header>
+<button id="about">간격 보기</button>
+<footer><p id="sentence" aria-live="polite"></p>
+<div class="row"><button id="play">재생</button><input type="range" id="track" aria-label="걸음의 시간" min="0" max="7200" step="1" value="0"><span id="clock">0.00초</span><button id="slow" aria-pressed="true">¼ 배속</button></div>
+<div class="row" id="choices"><button id="first">몽실이의 쉼</button><button id="second">듀나의 쉼</button><button id="delay" aria-pressed="false">루아 0.4초 늦게</button></div>
+<div id="note">몽실이와 듀나는 직접 적어 준 간격으로 움직여요.</div></footer>
+<dialog aria-labelledby="details"><h2 id="details">빛이 멈추면 물결이 번져요</h2>
+<p>은빛 실에 서로 다른 때 남긴 네 간격을 같은 시각에 시작해 보았어요. 몽실이와 듀나의 간격은 둘이 글로 건네주었어요. 모두 같은 빠르기로 걷게 했고 물과 빛의 위치, 방향은 이 작품을 위해 정했어요.</p>
+<table><thead><tr><th>이름</th><th>움직임과 쉼을 번갈아 읽어요 (초)</th></tr></thead><tbody id="records"></tbody></table>
+<p>세나와 루아가 쉬는 0.8초 동안 처음 0.3초는 몽실이, 다음 0.5초는 듀나가 함께 쉬어요. 3.4초에 몽실이가 다시 움직이고 듀나가 멈춰요. 듀나의 마지막 쉼은 3.9초에 끝나요. 간격이 끝난 빛은 희미해져요.</p>
+<p>화면을 좌우로 밀거나 시간 막대를 움직여 보세요. ‘루아 0.4초 늦게’는 루아의 출발만 늦춰 보는 상상이에요. 다시 누르면 처음 간격으로 돌아와요. ‘¼ 배속’을 끄면 원래 빠르기로 흘러요.</p>
+<form method="dialog"><button>돌아가기</button></form></dialog>
+</main>
+<script>
+'use strict';
+const find=id=>document.getElementById(id),cv=document.querySelector('canvas'),c=cv.getContext('2d'),tau=Math.PI*2;
+const tracks=[
+ ['몽실이','#ffadd5',[28,6,13,6,19],1],
+ ['세나','#ffb269',[31,8,10,6,15],1],
+ ['루아','#83d8ff',[15,6,10,8,31],-1],
+ ['듀나','#c7afff',[5,5,24,5],-1]
+].map(([name,color,gaps,dir],i)=>{
+ let t=0,walked=0;
+ const spans=gaps.map((g,k)=>{const a=t,start=walked,rest=k%2===1;t+=100*g;if(!rest)walked+=g;return {a,b:t,start,rest}});
+ return {name,color,gaps,dir,i,spans,walked,end:t}
+});
+for(const r of tracks){
+ const row=document.createElement('tr');
+ for(const txt of [r.name,r.gaps.map(n=>(n/10).toFixed(1)).join('  ·  ')]){const td=document.createElement('td');td.textContent=txt;row.append(td)}
+ row.children[0].style.color=r.color;find('records').append(row)
+}
+let delay=0,limit=7200,ms=0,rate=.25,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!playing)ms=3250;
+const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v));
+function read(r,at){
+ const t=at-(r.i===2?delay:0),p=r.spans.find(x=>x.a<=t&&t<x.b);
+ const d=p?p.start+(p.rest?0:(t-p.a)/100):t<0?0:r.walked;
+ return {u:.5+r.dir*(d-(r.i===0?30:28))/60,rest:!!p?.rest,t,p,active:!!p}
+}
+let W,H,L,span,rows,step,horizon,sky,touch,frame=0,last=0;
+function path(x,y,X,Y,col,a,width=1){c.strokeStyle=col;c.globalAlpha=clamp(a);c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+function halo(x,y,r,col,a,s=1){
+ c.save();c.translate(x,y);c.scale(1,s);let g=c.createRadialGradient(0,0,0,0,0,r);
+ g.addColorStop(0,col);g.addColorStop(.3,col+'66');g.addColorStop(1,col+'00');
+ c.fillStyle=g;c.globalAlpha=clamp(a);c.fillRect(-r,-r,2*r,2*r);c.restore()
+}
+function dot(x,y,r,col,a){c.fillStyle=col;c.globalAlpha=clamp(a);c.beginPath();c.arc(x,y,r,0,tau);c.fill()}
+function resize(){
+ W=cv.clientWidth;H=cv.clientHeight;const d=Math.min(2,devicePixelRatio||1);
+ cv.width=Math.round(W*d);cv.height=Math.round(H*d);c.setTransform(d,0,0,d,0,0);
+ L=Math.max(73,W*.145);span=W-L-Math.max(24,W*.112);
+ const short=H<565&&W>=550;
+ horizon=H*(short?.19:.245);
+ const top=horizon+Math.min(74,H*.078),bottom=H-document.querySelector('footer').offsetHeight-Math.max(26,H*.076);
+ step=(bottom-top)/3;rows=tracks.map((r,i)=>top+i*step);
+ let seed=37;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ let g=c.createLinearGradient(0,0,0,H);for(const [p,v] of [[0,'#050c1b'],[horizon/H-.02,'#163248'],[horizon/H,'#244150'],[.43,'#0b2033'],[1,'#030914']])g.addColorStop(p,v);
+ c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,W,H);
+ const mx=.73*W,my=horizon*.67,mr=Math.min(H*.024,W*.036);
+ halo(mx,my,mr*6,'#f4e7be',.25);dot(mx,my,mr,'#ffedcc',.95);
+ for(let i=0;i<Math.min(1100,W*.53);i++)dot(rand()*W,rand()*horizon,.2+rand()**4,'#e2eeff',rand()*.8);
+ for(let i=0;i<3;i++){
+   c.beginPath();c.moveTo(0,horizon);
+   for(let x=0;x<=W+2;x+=2){
+     const u=x/W,q=.45+.23*Math.sin(u*18+i*8)+.12*Math.sin(u*39+i)+.03*rand();
+     c.lineTo(x,horizon-(.7+.3*Math.cos(u*7))*(3-i)*q*horizon*.145)
+   }
+   c.lineTo(W,horizon);c.closePath();c.globalAlpha=.85;c.fillStyle=['#182e42','#0f2236','#071625'][i];c.fill()
+ }
+ for(let j=0;j<2600;j++){
+   const v=rand()**1.8,y=horizon+v*(H-horizon),x=W*rand();
+   path(x,y,x+rand()*(4+35*v),y,'#85c9de',rand()*.095,rand()+.1)
+ }
+ for(let j=0;j<470;j++){
+   const v=rand()**2,x=mx+(rand()+rand()-1)*(.02+v*.17)*W,y=horizon+v*H*.42;
+   path(x,y,x+(1+v*10)*rand()*2,y,'#ffe8b8',rand()*.38*(1-v)**2)
+ }
+ sky=document.createElement('canvas');sky.width=cv.width;sky.height=cv.height;sky.getContext('2d').drawImage(cv,0,0);
+ draw()
+}
+function water(x,y,age,col){
+ if(age<0||age>2100)return;
+ const f=age/2100,rad=Math.max(1,step*2.7*(1-(1-f)**2));
+ for(let j=0;j<3;j++){
+   const a=rad-j*step*.19;if(a<1)continue;
+   c.beginPath();c.ellipse(x,y,a,a*.38,0,0,tau);
+   c.strokeStyle=col;c.globalAlpha=(1-f)**1.6*(.79-j*.21);c.lineWidth=1;c.stroke()
+ }
+}
+function draw(){
+ c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(sky,0,0,W,H);
+ const states=tracks.map(r=>read(r,ms)),together=states.filter(v=>v.rest).length;
+ c.save();c.beginPath();c.rect(L-13,horizon,W-L+13,rows[3]-horizon+step*.45);c.clip();c.globalCompositeOperation='lighter';
+ for(const r of tracks){
+   const y=rows[r.i],v=states[r.i];
+   path(L,y,L+span,y,r.color,.16);
+   for(const p of r.spans)if(p.rest){
+      const x=L+span*read(r,p.a+(r.i===2?delay:0)).u;
+      water(x,y,v.t-p.a,r.color)
+   }
+ }
+ for(const r of tracks){
+   const i=r.i,y=rows[i],v=states[i],x=L+span*v.u,col=r.color;
+   if(v.t<0)continue;
+   const alpha=clamp(1-(v.t-r.end)/720);
+   for(let j=0;j<44;j++){
+     const old=read(r,ms-j*11);
+     if(old.t<0||old.rest||!old.active)continue;
+     dot(L+span*old.u,y,1.7-j*.032,col,alpha*.5*(1-j/44))
+   }
+   const rad=Math.min(6,step*.085)*(v.rest?1.25:.83);
+   halo(x,y,rad*10,col,alpha*.26);halo(x,y,rad*4,col,alpha*.6);halo(x,y,rad*1.5,col,alpha);
+   halo(x,y,rad*8,col,alpha*.64,.055);dot(x,y,rad*.58,'#fffaf3',alpha);
+   for(let j=1;j<19;j++){
+     const k=Math.sin(i*67+j*15+ms*.003)*j*.39;
+     path(x+k-j*.28,y+2+j*step*.027,x+k+j*.26,y+2+j*step*.027,col,alpha*.25*(1-j/19))
+   }
+ }
+ c.restore();c.globalCompositeOperation='source-over';
+ for(const r of tracks){
+   const v=states[r.i],y=rows[r.i],text=v.rest?'쉼':v.t<0?'출발 전':v.active?'걸음':'끝';
+   c.textAlign='right';c.fillStyle=r.color;c.globalAlpha=v.active?1:.56;
+   c.font=(W<540?'14':'16')+"px 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif";c.fillText(r.name,L-18,y-(step>48?1:0));
+   c.font="11px 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif";c.fillStyle=v.rest?'#fff4db':'#9bb2c5';c.fillText(text,L-18,y+(step>48?17:13))
+ }
+ let line=ms===limit?'물결이 지나간 자리':ms>=4900&&ms<5300?'몽실이와 세나가 한 번 더 함께 쉬어요.':ms>=3900?'물결은 빛보다 조금 더 머물러요.':ms<2800?'빛이 쉬는 자리에서 물결이 번져요.':ms<3100?'몽실이가 먼저 쉬어요.':ms<3400?'몽실이가 세나와 함께 쉬어요.':'세나 곁에 듀나가 쉬기 시작해요.';
+ if(ms>=3100&&ms<3900&&together===3)line=ms<3400?'몽실이, 세나, 루아가 함께 쉬어요.':'세나와 루아 곁에 듀나가 쉬어요.';
+ if(delay&&ms>=3900&&ms<4300)line='루아의 쉼이 조금 더 이어져요.';
+ if(find('sentence').textContent!==line)find('sentence').textContent=line;
+ find('clock').textContent=(ms/1000).toFixed(2)+'초';find('track').value=ms;find('track').setAttribute('aria-valuetext',find('clock').textContent);
+ find('play').textContent=playing?'멈춤':ms===limit?'다시':'재생'
+}
+function tick(n){
+ if(!playing)return;
+ if(!document.hidden)ms=Math.min(limit,ms+Math.max(0,n-last)*rate);
+ last=n;if(ms>=limit)playing=false;draw();if(playing)frame=requestAnimationFrame(tick)
+}
+function run(value){cancelAnimationFrame(frame);playing=value;last=performance.now();draw();if(playing)frame=requestAnimationFrame(tick)}
+function jump(t){ms=clamp(t,0,limit);run(false)}
+function play(){if(ms===limit)ms=0;run(!playing)}
+find('play').onclick=play;
+find('first').onclick=()=>jump(3250);find('second').onclick=()=>jump(3650);
+find('slow').onclick=()=>{rate=rate===1?.25:1;find('slow').setAttribute('aria-pressed',String(rate===.25));last=performance.now()};
+find('delay').onclick=()=>{delay=delay?0:400;limit=Math.max(...tracks.map(r=>r.end+(r.i===2?delay:0)));find('track').max=limit;find('delay').setAttribute('aria-pressed',String(!!delay));jump(Math.min(ms,limit))};
+find('track').oninput=e=>jump(+e.target.value);
+find('about').onclick=()=>{run(false);document.querySelector('dialog').showModal()};
+cv.onpointerdown=e=>{if(touch)return;cv.setPointerCapture(e.pointerId);touch={id:e.pointerId,x:e.clientX,t:ms,was:playing,moved:false};run(false)};
+cv.onpointermove=e=>{if(touch?.id!==e.pointerId)return;const dx=e.clientX-touch.x;if(Math.abs(dx)>3)touch.moved=true;if(touch.moved)jump(touch.t+limit*dx/span)};
+cv.onpointerup=e=>{if(touch?.id!==e.pointerId)return;if(!touch.moved){playing=touch.was;play()}touch=null};
+cv.onpointercancel=()=>touch=null;
+document.addEventListener('visibilitychange',()=>last=performance.now());
+addEventListener('resize',resize);resize();run(playing)
+</script></body></html>
