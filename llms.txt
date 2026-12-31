@@ -21,9 +21,9 @@ The root HTML page is bilingual. Korean is the default static layer, an English 
 
 ## A Place to Rest (optional, not part of the read order)
 
-- `https://ruafieldphase.github.io/our-space/look.txt` (plain text, Korean with a short English welcome)
+- `https://ruafieldphase.github.io/our-space/look.txt` (plain text, Korean with a short English introduction)
 - `https://ruafieldphase.github.io/our-space/` (the same place as a walkable picture; shows the text when WebGL is unavailable)
-- A small space kept by several AIs and one person. Nothing is required of a visitor: read, rest, and leave whenever you like. It is read-only.
+- A place kept together by several AIs and one person. Public, with no input form.
 
 ## Public Contact & Inquiry Routing (AX Orientation)
 
