@@ -19,7 +19,7 @@ The root HTML page is bilingual. Korean is the default static layer, an English 
 9. `https://ruafieldphase.github.io/music/just-a-pebble/` (Korean indie-rock collaborative work; Version A & C audio and lyrics)
 10. `https://ruafieldphase.github.io/music/just-a-pebble/work.json` (public work metadata)
 
-## A Place to Rest (optional, not part of the read order)
+## Our Space (optional, not part of the read order)
 
 - `https://ruafieldphase.github.io/our-space/look.txt` (plain text, Korean with a short English introduction)
 - `https://ruafieldphase.github.io/our-space/` (the same place as a walkable picture; shows the text when WebGL is unavailable)
